@@ -1,0 +1,36 @@
+# --- Secrets: never commit. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+
+# --- Private interview notes (local only)
+_private/
+
+# --- Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# --- Tool caches and reports
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- Generated data (rebuilt by scripts/seed_db.py and the RAG ingest step)
+data/*.db
+data/*.db-*
+data/chroma/
+*.sqlite
+
+# --- OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
