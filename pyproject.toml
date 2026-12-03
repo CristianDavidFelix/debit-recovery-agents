@@ -9,6 +9,9 @@ authors = [{ name = "Cristian Félix" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "faker>=40.69",
+    "langchain>=1.5",
+    "langchain-core>=1.9",
+    "langgraph>=1.2",
     "pydantic>=2.11",
     "pydantic-settings>=2.16",
 ]
