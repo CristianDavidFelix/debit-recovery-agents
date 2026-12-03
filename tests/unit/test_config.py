@@ -4,10 +4,13 @@
 so results depend only on what each test sets.
 """
 
+from datetime import date
+
 import pytest
 from pydantic import ValidationError
 
 from debit_recovery.config import Settings
+from debit_recovery.context import AppContext
 
 ENV_VARS = (
     "DEMO_MODE",
@@ -16,6 +19,7 @@ ENV_VARS = (
     "EMBEDDINGS_MODEL",
     "GOOGLE_API_KEY",
     "OPENAI_API_KEY",
+    "AS_OF_DATE",
 )
 
 
@@ -56,6 +60,22 @@ def test_real_mode_with_full_config_is_valid(monkeypatch: pytest.MonkeyPatch) ->
 
     assert settings.api_key is not None
     assert settings.api_key.get_secret_value() == "test-not-a-real-key"
+
+
+def test_context_uses_pinned_as_of_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AS_OF_DATE", "2026-11-30")
+
+    context = AppContext.from_settings(Settings(_env_file=None))
+
+    assert context.as_of == date(2026, 11, 30)
+
+
+def test_context_defaults_to_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AS_OF_DATE", raising=False)
+
+    context = AppContext.from_settings(Settings(_env_file=None))
+
+    assert context.as_of == date.today()
 
 
 def test_api_key_is_masked_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
