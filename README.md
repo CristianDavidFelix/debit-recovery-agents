@@ -15,6 +15,16 @@ uv run pytest                            # tests + coverage
 
 Other checks: `uv run ruff check .`, `uv run ruff format .`, `uv run mypy`.
 
+## Ask the assistant (demo mode, no API key)
+
+```powershell
+Copy-Item .env.example .env                 # DEMO_MODE=true by default
+uv run python scripts/ask.py "¿Cuál es el estado del socio M0001?"
+uv run python scripts/ask.py --mermaid      # graph diagram
+```
+
+The script prints every graph step (router decision, tool calls, results) and the answer.
+
 ## Synthetic data
 
 `scripts/seed_db.py` creates `data/debit_recovery.db` with a fixed seed (42): three invented
