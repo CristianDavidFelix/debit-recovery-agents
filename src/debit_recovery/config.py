@@ -1,0 +1,80 @@
+"""Application settings, loaded from environment variables and an optional ``.env`` file.
+
+Design notes:
+- No model name is hard-coded here. ``LLM_MODEL`` / ``EMBEDDINGS_MODEL`` come from the
+  environment (see ``.env.example``); they are only required when ``DEMO_MODE`` is off.
+- API keys are typed as ``SecretStr`` so they are never printed by accident
+  (``repr(settings)`` shows ``'**********'``).
+- ``DEMO_MODE`` defaults to ``True`` so a fresh clone runs without any key.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, Self
+
+from pydantic import SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LLMProvider = Literal["google_genai", "openai"]
+
+# Name of the environment variable that holds each provider's API key.
+_PROVIDER_KEY_ENV: dict[str, str] = {
+    "google_genai": "GOOGLE_API_KEY",
+    "openai": "OPENAI_API_KEY",
+}
+
+
+class Settings(BaseSettings):
+    """Typed view of the process configuration."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",  # the .env may contain variables for other tools (e.g. LangSmith)
+    )
+
+    demo_mode: bool = True
+
+    llm_provider: LLMProvider = "google_genai"
+    llm_model: str | None = None
+    embeddings_model: str | None = None
+    llm_temperature: float = 0.0
+
+    google_api_key: SecretStr | None = None
+    openai_api_key: SecretStr | None = None
+
+    database_path: Path = Path("data/debit_recovery.db")
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    @model_validator(mode="after")
+    def _require_real_llm_config(self) -> Self:
+        """Fail fast at startup instead of failing on the first LLM call."""
+        if self.demo_mode:
+            return self
+        missing: list[str] = []
+        if not self.llm_model:
+            missing.append("LLM_MODEL")
+        if not self.embeddings_model:
+            missing.append("EMBEDDINGS_MODEL")
+        if self.api_key is None:
+            missing.append(_PROVIDER_KEY_ENV[self.llm_provider])
+        if missing:
+            raise ValueError(
+                "DEMO_MODE=false requires these environment variables: "
+                + ", ".join(missing)
+                + ". Set them in .env (see .env.example) or set DEMO_MODE=true."
+            )
+        return self
+
+    @property
+    def api_key(self) -> SecretStr | None:
+        """API key of the configured provider."""
+        if self.llm_provider == "google_genai":
+            return self.google_api_key
+        return self.openai_api_key
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return the process-wide settings (read once, then cached)."""
+    return Settings()
