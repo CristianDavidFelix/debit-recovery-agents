@@ -7,6 +7,17 @@
 ## Development setup (Windows / PowerShell)
 
 ```powershell
-uv sync
-uv run pytest
+uv sync                                  # create .venv and install locked dependencies
+uv run pre-commit install                # run ruff + secret scan on every commit
+uv run python scripts/seed_db.py         # build the synthetic SQLite database
+uv run pytest                            # tests + coverage
 ```
+
+Other checks: `uv run ruff check .`, `uv run ruff format .`, `uv run mypy`.
+
+## Synthetic data
+
+`scripts/seed_db.py` creates `data/debit_recovery.db` with a fixed seed (42): three invented
+cooperatives, 60 members, six months of monthly debits, collection calls and payment
+agreements. Names come from Faker; national IDs start with `99` (not a valid province code)
+and phones with `0900`, so no record can match a real person.

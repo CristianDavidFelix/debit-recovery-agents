@@ -8,13 +8,16 @@ license-files = ["LICENSE"]
 authors = [{ name = "Cristian Félix" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "faker>=40.69",
     "pydantic>=2.11",
     "pydantic-settings>=2.16",
 ]
 
 [dependency-groups]
 dev = [
+    "detect-secrets>=1.5",
     "mypy>=2.4",
+    "pre-commit>=4.7",
     "pytest>=9.2",
     "pytest-cov>=7.1",
     "ruff>=0.17",
@@ -56,7 +59,7 @@ select = [
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src"
-packages = ["debit_recovery"]
+files = ["src", "scripts"]
 plugins = ["pydantic.mypy"]
 disallow_untyped_defs = true
 check_untyped_defs = true
