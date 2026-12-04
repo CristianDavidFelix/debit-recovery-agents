@@ -12,7 +12,7 @@ enough, and it is cheaper (one classification call), faster, and easier to test
 and evaluate: "was the intent right?" is a single, measurable label.
 """
 
-from typing import Any
+from typing import Any, Protocol
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
@@ -20,14 +20,31 @@ from langgraph.runtime import Runtime
 
 from debit_recovery.context import AppContext
 from debit_recovery.graphs.assistant import prompts
-from debit_recovery.graphs.assistant.state import AssistantState, RouteDecision
+from debit_recovery.graphs.assistant.policy_rag import (
+    format_policy_context,
+    grounded_citations,
+    render_answer,
+)
+from debit_recovery.graphs.assistant.state import AssistantState, PolicyAnswer, RouteDecision
+from debit_recovery.rag import RetrievedChunk
 from debit_recovery.tools import DATA_TOOLS
 
 # Max tool-calling rounds per user turn. Normal questions need 1-2; anything beyond
 # this is the model looping, which costs tokens and never converges.
 MAX_TOOL_ROUNDS = 4
-# The router only needs recent context to resolve references ("¿y sus llamadas?").
-ROUTER_HISTORY = 6
+# Router and policy agent only need recent context to resolve references
+# ("¿y sus llamadas?"); a short window also keeps token usage flat in long chats.
+HISTORY_WINDOW = 6
+
+
+class PolicySearch(Protocol):
+    """What the policy agent needs from a retriever (``PolicyRetriever`` satisfies it).
+
+    The node depends on this small interface, not on Chroma: tests pass a fake, and
+    swapping the vector store does not touch the graph.
+    """
+
+    def search(self, query: str) -> list[RetrievedChunk]: ...
 
 
 def _conversation_only(messages: list[AnyMessage]) -> list[AnyMessage]:
@@ -39,20 +56,26 @@ def _conversation_only(messages: list[AnyMessage]) -> list[AnyMessage]:
     ]
 
 
-class AssistantNodes:
-    """Holds the model-derived runnables so they are built once per graph, not per call."""
+def _latest_question(messages: list[AnyMessage]) -> str:
+    return next((m.text for m in reversed(messages) if isinstance(m, HumanMessage)), "")
 
-    def __init__(self, llm: BaseChatModel) -> None:
+
+class AssistantNodes:
+    """Holds the dependencies and model-derived runnables, built once per graph."""
+
+    def __init__(self, llm: BaseChatModel, policy_search: PolicySearch) -> None:
         self._router_llm = llm.with_structured_output(RouteDecision)
         self._data_llm = llm.bind_tools(DATA_TOOLS)
+        self._policy_llm = llm.with_structured_output(PolicyAnswer)
+        self._policy_search = policy_search
 
     def router(self, state: AssistantState) -> dict[str, Any]:
-        history = _conversation_only(state["messages"])[-ROUTER_HISTORY:]
+        history = _conversation_only(state["messages"])[-HISTORY_WINDOW:]
         decision = self._router_llm.invoke([SystemMessage(prompts.ROUTER_PROMPT), *history])
         if not isinstance(decision, RouteDecision):  # narrows the type for mypy, too
             raise TypeError(f"Router returned {type(decision).__name__}, not RouteDecision")
-        # A new user turn starts here, so the loop counter resets.
-        return {"intent": decision.intent, "tool_rounds": 0}
+        # A new user turn starts here: reset the per-turn fields.
+        return {"intent": decision.intent, "tool_rounds": 0, "citations": []}
 
     def data_agent(self, state: AssistantState, runtime: Runtime[AppContext]) -> dict[str, Any]:
         rounds = state.get("tool_rounds", 0)
@@ -66,9 +89,34 @@ class AssistantNodes:
             update["tool_rounds"] = rounds + 1
         return update
 
-    @staticmethod
-    def policy_agent(state: AssistantState) -> dict[str, Any]:
-        return {"messages": [AIMessage(prompts.POLICY_AGENT_PLACEHOLDER)]}
+    def policy_agent(self, state: AssistantState) -> dict[str, Any]:
+        """Retrieve, then answer from the excerpts only (a fixed 2-step RAG chain).
+
+        Not a tool-calling agent: every policy question needs exactly one search, so
+        letting the model decide whether to search would only add a call and a way to
+        skip retrieval. See docs/adr/0005-policy-rag-as-a-fixed-chain.md.
+        """
+        not_found = {"messages": [AIMessage(prompts.POLICY_NOT_FOUND_REPLY)], "citations": []}
+
+        chunks = self._policy_search.search(_latest_question(state["messages"]))
+        if not chunks:
+            return not_found  # nothing relevant: no LLM call, nothing to hallucinate
+
+        system = SystemMessage(
+            prompts.POLICY_AGENT_PROMPT.format(context=format_policy_context(chunks))
+        )
+        history = _conversation_only(state["messages"])[-HISTORY_WINDOW:]
+        result = self._policy_llm.invoke([system, *history])
+        if not isinstance(result, PolicyAnswer):
+            raise TypeError(f"Policy agent returned {type(result).__name__}, not PolicyAnswer")
+
+        citations = grounded_citations(result.citations, chunks)
+        if not (result.answerable and result.answer.strip() and citations):
+            return not_found
+        return {
+            "messages": [AIMessage(render_answer(result.answer, citations))],
+            "citations": citations,
+        }
 
     @staticmethod
     def action_agent(state: AssistantState) -> dict[str, Any]:

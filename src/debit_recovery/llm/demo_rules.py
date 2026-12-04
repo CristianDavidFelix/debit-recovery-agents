@@ -13,9 +13,9 @@ import re
 from collections.abc import Callable
 from typing import Any
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
-from debit_recovery.llm.demo_text import normalize
+from debit_recovery.llm.demo_text import content_stems, normalize
 
 MEMBER_ID_RE = re.compile(r"\bm\d{4}\b", re.IGNORECASE)
 MONTHS_RE = re.compile(r"\b(\d{1,2})\s*mes(?:es)?\b")
@@ -78,6 +78,13 @@ _POLICY_KEYWORDS = (
     "proteccion de datos",
     "datos personales",
     "requisito",
+    # Rule-shaped questions without a member: limits, retention, escalation.
+    "se permite",
+    "minim",
+    "maxim",
+    "se conserva",
+    "se escala",
+    "verificar",
 )
 _STATUS_KEYWORDS = (
     "estado",
@@ -110,8 +117,53 @@ def _route_decision(messages: list[BaseMessage]) -> dict[str, Any]:
     return {"reasoning": reasoning, "intent": intent}
 
 
+# The policy agent's context format (graphs/assistant/policy_rag.py).
+_POLICY_DOCUMENT_RE = re.compile(
+    r'<document citation="(?P<citation>[^"]+)">\n(?P<body>.*?)\n</document>', re.DOTALL
+)
+# Words that say "this is a question about rules" but not WHICH rule.
+_QUESTION_STEMS = frozenset({"cuant", "polit", "norma", "regla", "permi", "puedo", "hacer"})
+# Share of the question's key terms an excerpt must mention to count as an answer:
+# 2 of 3 passes, 1 of 2 does not.
+MIN_QUESTION_COVERAGE = 0.6
+
+
+def _match_strength(question_stems: set[str], excerpt: str) -> tuple[float, int]:
+    """(share of the question's key terms the excerpt mentions, how often it does)."""
+    stems = content_stems(excerpt)
+    coverage = len(question_stems & set(stems)) / len(question_stems)
+    return coverage, sum(stem in question_stems for stem in stems)
+
+
+def _policy_answer(messages: list[BaseMessage]) -> dict[str, Any]:
+    """Stand-in for reading comprehension, based on word overlap.
+
+    Picks the excerpt that mentions most of the question's key terms (then the one
+    that mentions them most often; then the more relevant one) and quotes it. If no excerpt mentions
+    enough of them, it reports "not answerable", like a real model should: e.g.
+    "vacaciones del personal" shares "personal" with the data-protection policy but
+    no excerpt talks about holidays. A real model writes a focused answer instead.
+    """
+    system = next((m.text for m in messages if isinstance(m, SystemMessage)), "")
+    question = set(content_stems(last_human_text(messages))) - _QUESTION_STEMS
+    excerpts = list(_POLICY_DOCUMENT_RE.finditer(system))
+    if not question or not excerpts:
+        return {"answerable": False, "answer": "", "citations": []}
+
+    best = max(excerpts, key=lambda m: _match_strength(question, m["body"]))
+    if _match_strength(question, best["body"])[0] < MIN_QUESTION_COVERAGE:
+        return {"answerable": False, "answer": "", "citations": []}
+    _header, _, body = best["body"].partition("\n")  # drop the "Title > Section" line
+    return {
+        "answerable": True,
+        "answer": f"Según la política: {body.strip()}",
+        "citations": [best["citation"]],
+    }
+
+
 _STRUCTURED_RULES: dict[str, Callable[[list[BaseMessage]], dict[str, Any]]] = {
     "RouteDecision": _route_decision,
+    "PolicyAnswer": _policy_answer,
 }
 
 
