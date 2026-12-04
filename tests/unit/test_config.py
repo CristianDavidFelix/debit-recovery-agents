@@ -20,6 +20,7 @@ ENV_VARS = (
     "GOOGLE_API_KEY",
     "OPENAI_API_KEY",
     "AS_OF_DATE",
+    "RAG_MIN_RELEVANCE",
 )
 
 
@@ -60,6 +61,18 @@ def test_real_mode_with_full_config_is_valid(monkeypatch: pytest.MonkeyPatch) ->
 
     assert settings.api_key is not None
     assert settings.api_key.get_secret_value() == "test-not-a-real-key"
+
+
+def test_empty_variables_count_as_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A copied .env.example has "GOOGLE_API_KEY=": that must not count as a key.
+    monkeypatch.setenv("DEMO_MODE", "false")
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    monkeypatch.setenv("EMBEDDINGS_MODEL", "some-embeddings")
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("RAG_MIN_RELEVANCE", "")
+
+    with pytest.raises(ValidationError, match="GOOGLE_API_KEY"):
+        Settings(_env_file=None)
 
 
 def test_context_uses_pinned_as_of_date(monkeypatch: pytest.MonkeyPatch) -> None:
