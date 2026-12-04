@@ -19,6 +19,9 @@ class AssistantState(TypedDict):
     intent: NotRequired[Intent]
     # Tool-calling rounds in the current turn; guards against infinite loops.
     tool_rounds: NotRequired[int]
+    # Policy sources ("file.md > Section") behind the latest answer; empty when the
+    # latest answer did not come from the policies. Read by the UI and the evals.
+    citations: NotRequired[list[str]]
 
 
 class RouteDecision(BaseModel):
@@ -34,4 +37,21 @@ class RouteDecision(BaseModel):
             "solicitar_accion: requests to schedule a debit retry or create a payment agreement. "
             "fuera_de_alcance: anything else."
         )
+    )
+
+
+class PolicyAnswer(BaseModel):
+    """Answer to a policy question, grounded in the retrieved policy excerpts."""
+
+    # `answerable` comes first: the model commits to "the excerpts answer this" (or
+    # not) BEFORE writing a fluent answer that could talk it into guessing.
+    answerable: bool = Field(
+        description="True only if the policy excerpts contain the answer to the question."
+    )
+    answer: str = Field(
+        description="Answer in Spanish using only the excerpts. Empty if not answerable."
+    )
+    citations: list[str] = Field(
+        default_factory=list,
+        description="Citation label of every excerpt used, copied exactly as written.",
     )

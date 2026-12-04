@@ -3,6 +3,7 @@
 Usage (PowerShell):
     uv run python scripts/ask.py "¿Cuál es el estado del socio M0001?"
     uv run python scripts/ask.py "¿Qué débitos le fallaron a M0003 en los últimos 6 meses?"
+    uv run python scripts/ask.py "¿Cuántos reintentos se permiten por cuota?"
     uv run python scripts/ask.py --mermaid      # print the graph as a Mermaid diagram
 """
 
@@ -11,10 +12,10 @@ import sys
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+from debit_recovery.bootstrap import build_assistant
 from debit_recovery.config import get_settings
 from debit_recovery.context import AppContext
-from debit_recovery.graphs.assistant import build_assistant_graph
-from debit_recovery.llm import get_chat_model
+from debit_recovery.rag import PolicyIndexMissingError
 
 
 def main() -> None:
@@ -24,7 +25,10 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = get_settings()
-    graph = build_assistant_graph(get_chat_model(settings))
+    try:
+        graph = build_assistant(settings)
+    except PolicyIndexMissingError as error:
+        sys.exit(str(error))
 
     if args.mermaid:
         print(graph.get_graph().draw_mermaid())

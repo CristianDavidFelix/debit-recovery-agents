@@ -6,8 +6,9 @@
                     --fuera_de_alcance---> out_of_scope -> END
     data_agent -> END when it answers without calling a tool.
 
-The LLM is a parameter (dependency injection): tests and the demo pass
-``DemoChatModel``; production passes Gemini or OpenAI from ``get_chat_model``.
+The LLM and the policy search are parameters (dependency injection): tests and the
+demo pass ``DemoChatModel``; production passes Gemini or OpenAI. The graph never
+reads settings or opens indexes itself: ``debit_recovery.bootstrap`` assembles it.
 """
 
 from collections.abc import Hashable
@@ -21,7 +22,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode
 
 from debit_recovery.context import AppContext
-from debit_recovery.graphs.assistant.nodes import AssistantNodes
+from debit_recovery.graphs.assistant.nodes import AssistantNodes, PolicySearch
 from debit_recovery.graphs.assistant.state import AssistantState, Intent
 from debit_recovery.tools import DATA_TOOLS
 
@@ -49,10 +50,11 @@ def after_data_agent(state: AssistantState) -> str:
 
 def build_assistant_graph(
     llm: BaseChatModel,
+    policy_search: PolicySearch,
     *,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
 ) -> CompiledStateGraph[AssistantState, AppContext, AssistantState, AssistantState]:
-    nodes = AssistantNodes(llm)
+    nodes = AssistantNodes(llm, policy_search)
     builder = StateGraph(AssistantState, context_schema=AppContext)
 
     builder.add_node("router", nodes.router)
