@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProvider = Literal["google_genai", "openai"]
@@ -32,6 +32,9 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",  # the .env may contain variables for other tools (e.g. LangSmith)
+        # "GOOGLE_API_KEY=" (empty) means "not set", not "an empty key": otherwise an
+        # empty key would pass the fail-fast check below.
+        env_ignore_empty=True,
     )
 
     demo_mode: bool = True
@@ -49,6 +52,14 @@ class Settings(BaseSettings):
     # The synthetic data ends on 2026-11-30, so .env.example pins that date.
     as_of_date: date | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    # --- RAG over the policy documents
+    policies_dir: Path = Path("data/policies")
+    chroma_dir: Path = Path("data/chroma")
+    rag_top_k: int = Field(default=4, ge=1, le=20)
+    # Chunks scoring below this cosine relevance are discarded before the LLM sees
+    # them. None = a per-mode starting value (see rag.retriever); calibrate with evals.
+    rag_min_relevance: float | None = Field(default=None, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
     def _require_real_llm_config(self) -> Self:
