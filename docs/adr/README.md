@@ -9,3 +9,4 @@ and the trade-offs accepted.
 | [0002](0002-router-over-supervisor.md) | A structured-output router instead of a supervisor agent |
 | [0003](0003-demo-mode-with-deterministic-models.md) | Demo mode with a deterministic, rule-based chat model |
 | [0004](0004-chroma-as-local-vector-store.md) | Chroma as the local vector store, one collection per embedding model |
+| [0005](0005-policy-rag-as-a-fixed-chain.md) | Policy answers as a fixed retrieve-then-answer chain with checked citations |

@@ -21,10 +21,15 @@ Other checks: `uv run ruff check .`, `uv run ruff format .`, `uv run mypy`.
 ```powershell
 Copy-Item .env.example .env                 # DEMO_MODE=true by default
 uv run python scripts/ask.py "¿Cuál es el estado del socio M0001?"
+uv run python scripts/ask.py "¿Se puede llamar a un socio un domingo?"
 uv run python scripts/ask.py --mermaid      # graph diagram
 ```
 
 The script prints every graph step (router decision, tool calls, results) and the answer.
+Policy answers end with their sources (`document > section`); questions the policies do
+not cover get "No encuentro esa información…" instead of a guess
+([ADR 0005](docs/adr/0005-policy-rag-as-a-fixed-chain.md)). Run
+`scripts/ingest_policies.py` once before asking policy questions.
 
 ## Synthetic data
 
