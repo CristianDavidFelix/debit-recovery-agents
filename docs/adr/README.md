@@ -8,3 +8,4 @@ and the trade-offs accepted.
 | [0001](0001-parameterized-tools-over-text-to-sql.md) | Parameterized query tools instead of text-to-SQL |
 | [0002](0002-router-over-supervisor.md) | A structured-output router instead of a supervisor agent |
 | [0003](0003-demo-mode-with-deterministic-models.md) | Demo mode with a deterministic, rule-based chat model |
+| [0004](0004-chroma-as-local-vector-store.md) | Chroma as the local vector store, one collection per embedding model |

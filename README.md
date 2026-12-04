@@ -10,6 +10,7 @@
 uv sync                                  # create .venv and install locked dependencies
 uv run pre-commit install                # run ruff + secret scan on every commit
 uv run python scripts/seed_db.py         # build the synthetic SQLite database
+uv run python scripts/ingest_policies.py # index the policy documents in Chroma
 uv run pytest                            # tests + coverage
 ```
 
@@ -31,3 +32,11 @@ The script prints every graph step (router decision, tool calls, results) and th
 cooperatives, 60 members, six months of monthly debits, collection calls and payment
 agreements. Names come from Faker; national IDs start with `99` (not a valid province code)
 and phones with `0900`, so no record can match a real person.
+
+`data/policies/` holds six fictional collection policies (debit retries, payment
+agreements, contact hours, data protection, escalation, communication) used by the
+policy agent. Search them directly:
+
+```powershell
+uv run python scripts/ingest_policies.py --query "¿Cuántos reintentos se permiten por cuota?"
+```
