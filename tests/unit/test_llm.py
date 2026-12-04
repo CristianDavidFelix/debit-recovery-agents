@@ -6,7 +6,14 @@ from pydantic import BaseModel
 
 from debit_recovery.config import Settings
 from debit_recovery.graphs.assistant.state import RouteDecision
-from debit_recovery.llm import DemoChatModel, demo_rules, get_chat_model
+from debit_recovery.llm import (
+    DemoChatModel,
+    DemoEmbeddings,
+    demo_rules,
+    embeddings_signature,
+    get_chat_model,
+    get_embeddings,
+)
 from debit_recovery.tools import DATA_TOOLS
 
 
@@ -34,6 +41,26 @@ def test_factory_builds_configured_provider_without_network(
 
     assert type(model).__name__ == "ChatGoogleGenerativeAI"
     assert model.model == "some-gemini-model"  # type: ignore[attr-defined]
+
+
+def test_embeddings_factory_returns_demo_embeddings_in_demo_mode() -> None:
+    settings = Settings(_env_file=None)
+
+    assert isinstance(get_embeddings(settings), DemoEmbeddings)
+    assert embeddings_signature(settings) == "demo"
+
+
+def test_embeddings_factory_builds_configured_provider_without_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DEMO_MODE", "false")
+    monkeypatch.setenv("LLM_MODEL", "some-gemini-model")
+    monkeypatch.setenv("EMBEDDINGS_MODEL", "some-embeddings")
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-not-a-real-key")
+
+    embeddings = get_embeddings(Settings(_env_file=None))
+
+    assert type(embeddings).__name__ == "GoogleGenerativeAIEmbeddings"
 
 
 # ----------------------------------------------------------------------------- rules
