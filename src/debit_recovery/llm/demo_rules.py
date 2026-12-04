@@ -10,11 +10,12 @@ this module does not import the graph modules that define those schemas.
 
 import json
 import re
-import unicodedata
 from collections.abc import Callable
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+
+from debit_recovery.llm.demo_text import normalize
 
 MEMBER_ID_RE = re.compile(r"\bm\d{4}\b", re.IGNORECASE)
 MONTHS_RE = re.compile(r"\b(\d{1,2})\s*mes(?:es)?\b")
@@ -25,12 +26,6 @@ ASK_FOR_MEMBER_ID = (
 
 
 # ----------------------------------------------------------------------------- helpers
-def normalize(text: str) -> str:
-    """Lowercase and strip accents: 'Débitos POLÍTICA' -> 'debitos politica'."""
-    decomposed = unicodedata.normalize("NFKD", text.lower())
-    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-
-
 def _human_texts(messages: list[BaseMessage]) -> list[str]:
     return [m.text for m in messages if isinstance(m, HumanMessage)]
 
