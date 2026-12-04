@@ -20,35 +20,13 @@ it would give different vectors on every run. ``blake2b`` is stable everywhere.
 
 import hashlib
 import math
-import re
 from collections import Counter
 
 from langchain_core.embeddings import Embeddings
 
-from debit_recovery.llm.demo_rules import normalize
+from debit_recovery.llm.demo_text import content_stems
 
 DIMENSIONS = 512
-STEM_LENGTH = 5
-_WORD_RE = re.compile(r"[a-z0-9]+")
-# Compact on purpose: one word per line would be 50 lines of noise (hence the noqa).
-_STOPWORDS = frozenset(
-    """
-    a al algo como con cual cuando de del desde donde el en entre es esta este esto
-    hay la las le les lo los mas me mi muy no o para pero por que se si sin sobre su
-    sus te tu un una uno unos unas y ya
-    """.split()  # noqa: SIM905
-)
-
-
-# Domain words present in almost every policy: they match everything, so they
-# carry no signal for telling one policy from another (compare: IDF weighting).
-_DOMAIN_STEMS = frozenset({"socio", "coope", "puede", "deben", "debe", "segun"})
-
-
-def _tokens(text: str) -> list[str]:
-    words = _WORD_RE.findall(normalize(text))
-    stems = (w[:STEM_LENGTH] for w in words if w not in _STOPWORDS and len(w) > 1)
-    return [s for s in stems if s not in _DOMAIN_STEMS]
 
 
 def _bucket(token: str) -> tuple[int, float]:
@@ -64,7 +42,7 @@ class DemoEmbeddings(Embeddings):
     def embed_query(self, text: str) -> list[float]:
         vector = [0.0] * DIMENSIONS
         # Sublinear term frequency: a word said 9 times is not 9x more important.
-        for token, count in Counter(_tokens(text)).items():
+        for token, count in Counter(content_stems(text)).items():
             index, sign = _bucket(token)
             vector[index] += sign * (1.0 + math.log(count))
         norm = math.sqrt(sum(v * v for v in vector))
