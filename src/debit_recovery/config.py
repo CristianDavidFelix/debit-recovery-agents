@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
 
     database_path: Path = Path("data/debit_recovery.db")
+    # Conversation state (LangGraph checkpoints), including actions waiting for approval.
+    # A separate file: reseeding the business data does not touch conversations.
+    checkpoint_db_path: Path = Path("data/checkpoints.db")
     # "Today" for date windows such as "last 3 months". None = the real date.
     # The synthetic data ends on 2026-11-30, so .env.example pins that date.
     as_of_date: date | None = None

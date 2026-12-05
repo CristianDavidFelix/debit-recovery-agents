@@ -16,6 +16,7 @@ dependencies = [
     "langchain-openai>=1.8",
     "langchain-text-splitters>=1.0",
     "langgraph>=1.2",
+    "langgraph-checkpoint-sqlite>=3.1,<4",
     "pydantic>=2.11",
     "pydantic-settings>=2.16",
 ]
