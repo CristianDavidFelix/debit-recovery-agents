@@ -31,6 +31,24 @@ not cover get "No encuentro esa información…" instead of a guess
 ([ADR 0005](docs/adr/0005-policy-rag-as-a-fixed-chain.md)). Run
 `scripts/ingest_policies.py` once before asking policy questions.
 
+## Actions with human approval
+
+The assistant can schedule a debit retry or create a payment agreement, but never on
+its own: it plans the action, checks the collection policies, and pauses the graph
+(`interrupt()`) until a person approves or rejects it. Conversations are stored in
+SQLite, so the request survives a restart and can be reviewed from another terminal.
+
+```powershell
+uv run python scripts/ask.py "Programa un reintento del débito de M0008"   # pauses
+uv run python scripts/review.py list                                        # what waits
+uv run python scripts/review.py approve <thread> --reviewer ana.perez --reason "Confirmó fondos"
+uv run python scripts/review.py history <thread>                            # audit trail
+```
+
+On approval the plan is checked again against the current data and runs only if it
+is unchanged; every step is written to an append-only audit table
+([ADR 0006](docs/adr/0006-human-approval-with-interrupt.md)).
+
 ## Synthetic data
 
 `scripts/seed_db.py` creates `data/debit_recovery.db` with a fixed seed (42): three invented
