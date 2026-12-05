@@ -1,13 +1,17 @@
 """Composition root: the one place that turns settings into a ready-to-run graph.
 
 Everything else receives its dependencies as parameters (model, retriever,
-checkpointer). Entry points (the CLI script now; the API and the UI later) call
+checkpointer). Entry points (the CLI scripts now; the API and the UI later) call
 these functions, so they all assemble the assistant the same way.
 """
 
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph.state import CompiledStateGraph
 
 from debit_recovery.config import Settings
@@ -16,6 +20,7 @@ from debit_recovery.graphs.assistant import build_assistant_graph
 from debit_recovery.graphs.assistant.state import AssistantState
 from debit_recovery.llm import embeddings_signature, get_chat_model, get_embeddings
 from debit_recovery.rag import PolicyRetriever
+from debit_recovery.service import AssistantService
 
 
 def open_policy_retriever(settings: Settings) -> PolicyRetriever:
@@ -38,3 +43,21 @@ def build_assistant(
     return build_assistant_graph(
         get_chat_model(settings), open_policy_retriever(settings), checkpointer=checkpointer
     )
+
+
+@contextmanager
+def open_assistant_service(settings: Settings) -> Iterator[AssistantService]:
+    """The assistant with persistent conversations, ready for a CLI, API or UI.
+
+    Checkpoints go to ``settings.checkpoint_db_path`` (SQLite), so a conversation, and
+    an action waiting for approval, survive a restart. ``check_same_thread=False``
+    lets a web server use the connection from worker threads; ``SqliteSaver``
+    serializes access with its own lock.
+    """
+    settings.checkpoint_db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(settings.checkpoint_db_path, check_same_thread=False)
+    try:
+        graph = build_assistant(settings, checkpointer=SqliteSaver(conn))
+        yield AssistantService(graph, AppContext.from_settings(settings))
+    finally:
+        conn.close()
