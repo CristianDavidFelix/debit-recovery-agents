@@ -165,6 +165,27 @@ def test_unknown_member_goes_to_review_without_calling_the_model(context: AppCon
     assert (item["reason"], item["analysis"]) == ("invalid_input", None)
 
 
+def test_queued_call_stores_the_transcript_masked(context: AppContext) -> None:
+    call = CALLS["call-0009"].model_copy(update={"member_id": "M9999"})  # says a phone
+    phone = next(w for t in call.transcript for w in t.text.split() if w.startswith("0900"))
+
+    process(DemoChatModel(), call, context)
+
+    [item] = queue(context)
+    assert phone.rstrip(",") not in item["call"]
+    assert "[PHONE ***" in item["call"]
+
+
+def test_call_delivered_again_while_in_review_is_a_duplicate(context: AppContext) -> None:
+    call = CALLS["call-0001"].model_copy(update={"member_id": "M9999"})
+    process(DemoChatModel(), call, context)
+
+    result = process(DemoChatModel(), call, context)
+
+    assert result["status"] == "duplicate"
+    assert len(queue(context)) == 1
+
+
 def test_empty_transcript_goes_to_review(context: AppContext) -> None:
     call = CALLS["call-0001"].model_copy(update={"transcript": []})
 
