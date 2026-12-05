@@ -41,6 +41,9 @@ CREATE INDEX idx_debits_member_date ON debits (member_id, scheduled_on);
 
 CREATE TABLE calls (
     call_id              INTEGER PRIMARY KEY,
+    -- ID from the voice platform; UNIQUE makes webhook processing idempotent
+    -- (the same event delivered twice inserts one row). NULL for seeded calls.
+    external_call_id     TEXT UNIQUE,
     member_id            TEXT NOT NULL REFERENCES members (member_id),
     debit_id             INTEGER REFERENCES debits (debit_id),
     started_at           TEXT NOT NULL,
@@ -104,3 +107,16 @@ CREATE TRIGGER action_audit_no_delete BEFORE DELETE ON action_audit
 BEGIN
     SELECT RAISE(ABORT, 'action_audit is append-only');
 END;
+
+-- Calls whose analysis could not be validated (after retries) or whose input was
+-- unusable. A person reviews them; invalid data never reaches the calls table.
+CREATE TABLE postcall_review_queue (
+    review_id        INTEGER PRIMARY KEY,
+    external_call_id TEXT NOT NULL,
+    member_id        TEXT,
+    queued_at        TEXT NOT NULL,  -- real UTC time, ISO 8601
+    reason           TEXT NOT NULL CHECK (reason IN ('invalid_input', 'validation_failed')),
+    issues           TEXT NOT NULL,  -- JSON list of what failed
+    analysis         TEXT,           -- JSON of the last extraction attempt, if any
+    status           TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'resolved'))
+);
