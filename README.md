@@ -49,6 +49,29 @@ On approval the plan is checked again against the current data and runs only if 
 is unchanged; every step is written to an append-only audit table
 ([ADR 0006](docs/adr/0006-human-approval-with-interrupt.md)).
 
+## HTTP API
+
+```powershell
+uv run uvicorn debit_recovery.api:create_app --factory --reload   # http://127.0.0.1:8000/docs
+```
+
+| Method | Path | What it does |
+|--------|------|--------------|
+| `GET` | `/health` | Mode (demo/llm) and database check; 503 if the database is unreadable |
+| `POST` | `/chat` | `{"message", "thread_id"?}`, answered as Server-Sent Events |
+| `GET` | `/approvals` | Actions waiting for a reviewer |
+| `GET` | `/threads/{id}/approval` | The pending request of one conversation |
+| `POST` | `/threads/{id}/approval` | `{"decision": "approve" \| "reject", "reviewer", "role"?, "reason"?}` |
+
+`/chat` streams `thread`, then one `step` per graph node (node, intent, tool names,
+never tool results), then `answer` or `approval_required`, or `error` if the turn
+fails midway. Checks that can fail (invalid body, a thread waiting for review: 409)
+run before the stream starts, because once it starts the status is already 200.
+
+The API has no authentication yet, so do not expose it outside your machine. Two
+simultaneous requests on the same conversation are not serialized; the demo assumes
+one client per conversation.
+
 ## Post-call analysis
 
 After each collection call, an LLM extracts the outcome, promised amount and date, and
