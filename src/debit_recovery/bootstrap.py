@@ -19,6 +19,8 @@ from debit_recovery.context import AppContext
 from debit_recovery.graphs.assistant import build_assistant_graph
 from debit_recovery.graphs.assistant.state import AssistantState
 from debit_recovery.llm import embeddings_signature, get_chat_model, get_embeddings
+from debit_recovery.postcall.graph import build_postcall_graph
+from debit_recovery.postcall.processor import PostCallProcessor
 from debit_recovery.rag import PolicyRetriever
 from debit_recovery.service import AssistantService
 
@@ -61,3 +63,9 @@ def open_assistant_service(settings: Settings) -> Iterator[AssistantService]:
         yield AssistantService(graph, AppContext.from_settings(settings))
     finally:
         conn.close()
+
+
+def build_postcall_processor(settings: Settings) -> PostCallProcessor:
+    """The post-call pipeline with the configured model (no checkpointer needed)."""
+    graph = build_postcall_graph(get_chat_model(settings))
+    return PostCallProcessor(graph, AppContext.from_settings(settings))
