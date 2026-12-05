@@ -49,6 +49,30 @@ On approval the plan is checked again against the current data and runs only if 
 is unchanged; every step is written to an append-only audit table
 ([ADR 0006](docs/adr/0006-human-approval-with-interrupt.md)).
 
+## Post-call analysis
+
+After each collection call, an LLM extracts the outcome, promised amount and date, and
+escalation triggers from the transcript. Code validates the result: the amount must be
+one the member actually said, the date plausible, the summary free of personal data. A
+failed check is retried once with feedback, then the call goes to a review queue.
+Nothing unvalidated is saved. Processing is idempotent: running the same file again
+skips calls already received without calling the model
+([ADR 0007](docs/adr/0007-post-call-review-queue-and-idempotency.md)).
+
+```powershell
+uv run python scripts/generate_transcripts.py   # 24 synthetic calls + ground truth
+uv run python scripts/process_calls.py          # saved / duplicate / queued_for_review
+uv run python scripts/review_calls.py list      # calls waiting for a person
+uv run python scripts/review_calls.py show 1    # issues + masked transcript
+uv run python scripts/review_calls.py resolve 1 --reviewer ana.perez --outcome refused --summary "..."
+uv run python scripts/review_calls.py dismiss 1 --reviewer ana.perez
+```
+
+In demo mode the rule-based model was written for these templates, so it gets them all
+right; that says nothing about a real model. Extraction quality will be measured with
+evals against `expected.jsonl` (pending to run). After pulling a schema change, rebuild
+the local database with `scripts/seed_db.py`.
+
 ## Synthetic data
 
 `scripts/seed_db.py` creates `data/debit_recovery.db` with a fixed seed (42): three invented
