@@ -1,5 +1,6 @@
 """Shared pytest fixtures."""
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,14 @@ def seeded_db_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """
     path = tmp_path_factory.mktemp("db") / "test.db"
     seed_database(path)
+    return path
+
+
+@pytest.fixture
+def writable_db_path(seeded_db_path: Path, tmp_path: Path) -> Path:
+    """A private copy of the synthetic database for tests that write to it."""
+    path = tmp_path / "writable.db"
+    shutil.copyfile(seeded_db_path, path)
     return path
 
 
