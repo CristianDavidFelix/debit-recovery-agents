@@ -14,8 +14,15 @@ and evaluate: "was the intent right?" is a single, measurable label.
 
 from typing import Any, Protocol
 
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain_core.language_models import BaseChatModel, LanguageModelInput
+from langchain_core.messages import (
+    AIMessage,
+    AnyMessage,
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+)
+from langchain_core.runnables import Runnable
 from langgraph.runtime import Runtime
 
 from debit_recovery.context import AppContext
@@ -27,7 +34,7 @@ from debit_recovery.graphs.assistant.policy_rag import (
 )
 from debit_recovery.graphs.assistant.state import AssistantState, PolicyAnswer, RouteDecision
 from debit_recovery.rag import RetrievedChunk
-from debit_recovery.tools import DATA_TOOLS
+from debit_recovery.tools import ACTION_TOOLS, DATA_TOOLS
 
 # Max tool-calling rounds per user turn. Normal questions need 1-2; anything beyond
 # this is the model looping, which costs tokens and never converges.
@@ -60,12 +67,28 @@ def _latest_question(messages: list[AnyMessage]) -> str:
     return next((m.text for m in reversed(messages) if isinstance(m, HumanMessage)), "")
 
 
+def _tool_agent_step(
+    state: AssistantState, llm: Runnable[LanguageModelInput, BaseMessage], system_prompt: str
+) -> dict[str, Any]:
+    """One step of a tool-calling agent, with the per-turn loop guard."""
+    rounds = state.get("tool_rounds", 0)
+    if rounds >= MAX_TOOL_ROUNDS:
+        return {"messages": [AIMessage(prompts.LOOP_LIMIT_REPLY)]}
+
+    response = llm.invoke([SystemMessage(system_prompt), *state["messages"]])
+    update: dict[str, Any] = {"messages": [response]}
+    if isinstance(response, AIMessage) and response.tool_calls:
+        update["tool_rounds"] = rounds + 1
+    return update
+
+
 class AssistantNodes:
     """Holds the dependencies and model-derived runnables, built once per graph."""
 
     def __init__(self, llm: BaseChatModel, policy_search: PolicySearch) -> None:
         self._router_llm = llm.with_structured_output(RouteDecision)
         self._data_llm = llm.bind_tools(DATA_TOOLS)
+        self._action_llm = llm.bind_tools(ACTION_TOOLS)
         self._policy_llm = llm.with_structured_output(PolicyAnswer)
         self._policy_search = policy_search
 
@@ -75,19 +98,24 @@ class AssistantNodes:
         if not isinstance(decision, RouteDecision):  # narrows the type for mypy, too
             raise TypeError(f"Router returned {type(decision).__name__}, not RouteDecision")
         # A new user turn starts here: reset the per-turn fields.
-        return {"intent": decision.intent, "tool_rounds": 0, "citations": []}
+        return {
+            "intent": decision.intent,
+            "tool_rounds": 0,
+            "citations": [],
+            "pending_action": None,
+            "approval": None,
+        }
 
     def data_agent(self, state: AssistantState, runtime: Runtime[AppContext]) -> dict[str, Any]:
-        rounds = state.get("tool_rounds", 0)
-        if rounds >= MAX_TOOL_ROUNDS:
-            return {"messages": [AIMessage(prompts.LOOP_LIMIT_REPLY)]}
+        prompt = prompts.DATA_AGENT_PROMPT.format(as_of=runtime.context.as_of)
+        return _tool_agent_step(state, self._data_llm, prompt)
 
-        system = SystemMessage(prompts.DATA_AGENT_PROMPT.format(as_of=runtime.context.as_of))
-        response = self._data_llm.invoke([system, *state["messages"]])
-        update: dict[str, Any] = {"messages": [response]}
-        if isinstance(response, AIMessage) and response.tool_calls:
-            update["tool_rounds"] = rounds + 1
-        return update
+    def action_agent(self, state: AssistantState, runtime: Runtime[AppContext]) -> dict[str, Any]:
+        """Turns a request into ONE action tool call (or asks for what is missing), and
+        after the tool ran, tells the user what happened. It never executes anything:
+        the call goes to prepare_action and human_review first (see hitl.py)."""
+        prompt = prompts.ACTION_AGENT_PROMPT.format(as_of=runtime.context.as_of)
+        return _tool_agent_step(state, self._action_llm, prompt)
 
     def policy_agent(self, state: AssistantState) -> dict[str, Any]:
         """Retrieve, then answer from the excerpts only (a fixed 2-step RAG chain).
@@ -117,10 +145,6 @@ class AssistantNodes:
             "messages": [AIMessage(render_answer(result.answer, citations))],
             "citations": citations,
         }
-
-    @staticmethod
-    def action_agent(state: AssistantState) -> dict[str, Any]:
-        return {"messages": [AIMessage(prompts.ACTION_AGENT_PLACEHOLDER)]}
 
     @staticmethod
     def out_of_scope(state: AssistantState) -> dict[str, Any]:

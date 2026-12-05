@@ -55,7 +55,8 @@ def ask(
             ["router", "data_agent", "data_tools", "data_agent"],
         ),
         ("¿Cuántos reintentos permite la política?", ["router", "policy_agent"]),
-        ("Programa un reintento del débito de M0001", ["router", "action_agent"]),
+        # M0001 has an active agreement: blocked by policy before any human review.
+        ("Programa un reintento del débito de M0001", ["router", "action_agent", "prepare_action"]),
         ("¿Cuál es la capital de Francia?", ["router", "out_of_scope"]),
         ("¿Cómo está el socio?", ["router", "data_agent"]),  # asks for the member ID
     ],

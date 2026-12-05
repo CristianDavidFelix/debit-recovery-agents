@@ -198,3 +198,44 @@ def test_demo_policy_answer_is_not_answerable_when_key_terms_are_missing() -> No
 
 def test_demo_policy_answer_without_excerpts_is_not_answerable() -> None:
     assert not _ask_policy("¿Cuántos reintentos se permiten?", []).answerable
+
+
+# ----------------------------------------------------------------------------- actions
+@pytest.mark.parametrize(
+    ("request_text", "expected"),
+    [
+        (
+            "Programa un reintento del débito de M0008",
+            ("schedule_debit_retry", {"member_id": "M0008"}),
+        ),
+        (
+            "Crea un acuerdo de pago de 4 cuotas para M0018",
+            ("create_payment_agreement", {"member_id": "M0018", "installments": 4}),
+        ),
+        (
+            "Crea un acuerdo de pago para M0018",
+            ("create_payment_agreement", {"member_id": "M0018", "installments": 3}),
+        ),
+    ],
+)
+def test_demo_action_requests(request_text: str, expected: tuple[str, dict[str, object]]) -> None:
+    tool_names = ("schedule_debit_retry", "create_payment_agreement")
+
+    assert demo_rules.plan_tool_call([HumanMessage(request_text)], tool_names) == expected
+
+
+def test_demo_summarizes_a_blocked_action_in_spanish() -> None:
+    messages = [
+        HumanMessage("Programa un reintento para M0008"),
+        AIMessage(
+            "",
+            tool_calls=[
+                {"name": "schedule_debit_retry", "args": {"member_id": "M0008"}, "id": "1"}
+            ],
+        ),
+        ToolMessage("Blocked: El socio cambió.", tool_call_id="1", name="schedule_debit_retry"),
+    ]
+
+    assert (
+        demo_rules.summarize_tool_results(messages) == "No se ejecutó la acción: El socio cambió."
+    )

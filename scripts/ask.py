@@ -51,6 +51,15 @@ def main() -> None:
         {"messages": [HumanMessage(args.question)]}, context=context, stream_mode="updates"
     ):
         for node, update in step.items():
+            if node == "__interrupt__":  # the graph paused for a human (human_review)
+                request = update[0].value
+                answer = (
+                    f"[PENDIENTE DE APROBACIÓN] {request['summary']}\n"
+                    "Esta demo de una sola pregunta no guarda la conversación, así que no se "
+                    "puede aprobar desde aquí."
+                )
+                print("-> human_review  paused (interrupt)")
+                continue
             print(f"-> {node}", end="")
             if "intent" in update:
                 print(f"  intent={update['intent']}", end="")

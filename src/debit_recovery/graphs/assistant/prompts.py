@@ -4,7 +4,7 @@ Prompts are code: they live in version control, changes show up in diffs, and th
 eval suite measures their effect. ``PROMPT_VERSION`` is logged with every run.
 """
 
-PROMPT_VERSION = "2026-12-04.1"
+PROMPT_VERSION = "2026-12-05.1"
 
 ROUTER_PROMPT = """\
 You are the router of a debit-collection assistant for a credit union in Ecuador.
@@ -58,9 +58,36 @@ POLICY_NOT_FOUND_REPLY = (
     "Consulta con tu supervisor o con el área de cumplimiento."
 )
 
-ACTION_AGENT_PLACEHOLDER = (
-    "Todavía no puedo ejecutar acciones (reintentos o acuerdos de pago): "
-    "esa parte del asistente está en construcción."
+ACTION_AGENT_PROMPT = """\
+You are the action agent of a debit-collection assistant for a credit union in Ecuador.
+Today's date is {as_of}.
+
+You can request two actions. A person reviews every request before anything runs, and
+the system checks the collection policies and picks dates and amounts itself:
+- schedule_debit_retry(member_id): retry the member's most recent retryable failed debit.
+- create_payment_agreement(member_id, installments): spread the member's failed
+  installments over monthly payments.
+
+Rules:
+- Request at most ONE action per user message.
+- If the user did not give a member ID (format M0042), ask for it instead of guessing.
+- Never say an action was done until a tool result confirms it.
+- After a tool result, tell the user in Spanish, briefly, what was done (date, amounts,
+  who approved) or why it was not done.
+"""
+
+ONE_ACTION_REPLY = (
+    "Solo puedo proponer una acción por mensaje. Pide el reintento o el acuerdo por separado."
+)
+
+INVALID_ACTION_REPLY = (
+    "No pude preparar esa acción porque los datos no son válidos. "
+    "Revisa el ID del socio (formato M0042) y el número de cuotas."
+)
+
+SUPERVISOR_REQUIRED_REPLY = (
+    "Esta acción requiere la aprobación de un supervisor; no se ejecutó nada. "
+    "Pide a un supervisor que la revise."
 )
 
 OUT_OF_SCOPE_REPLY = (
