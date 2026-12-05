@@ -19,6 +19,7 @@ from debit_recovery.llm.demo_text import content_stems, normalize
 
 MEMBER_ID_RE = re.compile(r"\bm\d{4}\b", re.IGNORECASE)
 MONTHS_RE = re.compile(r"\b(\d{1,2})\s*mes(?:es)?\b")
+INSTALLMENTS_RE = re.compile(r"\b(\d{1,2})\s*cuotas?\b")
 
 ASK_FOR_MEMBER_ID = (
     "Para consultar esa información necesito el ID del socio (formato M0042). ¿Me lo indicas?"
@@ -186,6 +187,15 @@ def plan_tool_call(
 
     text = normalize(last_human_text(messages))
     args: dict[str, Any]
+    if "schedule_debit_retry" in tool_names:  # the action agent
+        if "acuerdo" in text:
+            match = INSTALLMENTS_RE.search(text)
+            installments = int(match.group(1)) if match else 3
+            return "create_payment_agreement", {
+                "member_id": member_id,
+                "installments": installments,
+            }
+        return "schedule_debit_retry", {"member_id": member_id}
     if "llamada" in text or "llamo" in text or "promet" in text:
         name, args = "get_last_call_outcome", {"member_id": member_id}
     elif "debito" in text or "fall" in text or "rechaz" in text:
@@ -265,6 +275,20 @@ def _describe(tool_name: str, payload: dict[str, Any]) -> str:
                 f"el {payload['promised_on']}."
             )
         return text
+    if tool_name == "schedule_debit_retry":
+        return (
+            f"Listo: reintento #{payload['retry_id']} programado para el "
+            f"{payload['scheduled_for']} por {_usd(payload['amount_usd'])} (cuota "
+            f"{payload['installment_number']} del socio {payload['member_id']}). "
+            f"Aprobado por {payload['approved_by']}."
+        )
+    if tool_name == "create_payment_agreement":
+        return (
+            f"Listo: acuerdo #{payload['agreement_id']} creado para el socio "
+            f"{payload['member_id']}: {payload['installments']} cuotas de hasta "
+            f"{_usd(payload['installment_usd'])} (total {_usd(payload['total_usd'])}), primer "
+            f"pago hasta el {payload['first_due_on']}. Aprobado por {payload['approved_by']}."
+        )
     return json.dumps(payload, ensure_ascii=False)
 
 
@@ -274,6 +298,8 @@ _PLAIN_RESULTS_ES: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(r"Member (\w+) has no recorded calls\."),
         r"El socio \1 no tiene llamadas registradas.",
     ),
+    (re.compile(r"Blocked: (.+)", re.DOTALL), r"No se ejecutó la acción: \1"),
+    (re.compile(r"Refused: .+", re.DOTALL), "No se ejecutó la acción: no estaba aprobada."),
 )
 
 

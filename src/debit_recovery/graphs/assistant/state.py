@@ -5,13 +5,29 @@ and LangGraph merges them in. ``messages`` uses the ``add_messages`` reducer, so
 node returning ``{"messages": [msg]}`` APPENDS ``msg`` instead of replacing the list.
 """
 
-from typing import Annotated, Literal, NotRequired, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
 Intent = Literal["consulta_estado", "consulta_politica", "solicitar_accion", "fuera_de_alcance"]
+ReviewerRole = Literal["operator", "supervisor"]
+
+
+class PendingAction(TypedDict):
+    """An action the model requested, planned and checked, waiting for a person."""
+
+    tool_call_id: str
+    plan: dict[str, Any]  # RetryPlan / AgreementPlan as JSON: what the reviewer sees
+
+
+class Approval(PendingAction):
+    """A pending action a person approved. The action tool executes exactly this plan."""
+
+    reviewer: str
+    role: ReviewerRole
+    reason: str
 
 
 class AssistantState(TypedDict):
@@ -22,6 +38,9 @@ class AssistantState(TypedDict):
     # Policy sources ("file.md > Section") behind the latest answer; empty when the
     # latest answer did not come from the policies. Read by the UI and the evals.
     citations: NotRequired[list[str]]
+    # Human-in-the-loop: set by prepare_action and human_review, read by the action tools.
+    pending_action: NotRequired[PendingAction | None]
+    approval: NotRequired[Approval | None]
 
 
 class RouteDecision(BaseModel):
@@ -55,3 +74,12 @@ class PolicyAnswer(BaseModel):
         default_factory=list,
         description="Citation label of every excerpt used, copied exactly as written.",
     )
+
+
+class ReviewDecision(BaseModel):
+    """What the reviewer sends back to resume the graph: ``Command(resume={...})``."""
+
+    decision: Literal["approve", "reject"]
+    reviewer: str = Field(min_length=1, max_length=64, pattern=r"^[\w.@-]+$")
+    role: ReviewerRole = "operator"
+    reason: str = Field(default="", max_length=500)
