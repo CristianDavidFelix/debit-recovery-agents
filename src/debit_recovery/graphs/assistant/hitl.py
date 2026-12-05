@@ -16,6 +16,9 @@ recomputed on resume and could differ from what the reviewer saw. So:
 
 Every tool call of the AI message gets a ToolMessage answer on every path, because
 chat APIs reject a conversation with an unanswered tool call.
+
+Every decision is written to the append-only ``action_audit`` table: requested or
+blocked here, approved or rejected after the interrupt, executed by the tool.
 """
 
 from contextlib import closing
@@ -27,6 +30,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 from pydantic import ValidationError
 
+from debit_recovery.actions.audit import ASSISTANT_ACTOR, AuditEvent, AuditTrail, record_event
 from debit_recovery.context import AppContext
 from debit_recovery.db.connection import connect
 from debit_recovery.graphs.assistant import prompts
@@ -41,7 +45,7 @@ from debit_recovery.graphs.assistant.state import (
     PendingAction,
     ReviewDecision,
 )
-from debit_recovery.tools.action_tools import plan_for_call
+from debit_recovery.tools.action_tools import plan_for_call, thread_id_of
 
 
 def _requested_calls(state: AssistantState) -> list[ToolCall]:
@@ -67,6 +71,26 @@ def _stop(calls: list[ToolCall], tool_result: str, reply: str) -> Command[Any]:
     )
 
 
+def _audit(
+    runtime: Runtime[AppContext],
+    pending: PendingAction,
+    event: AuditEvent,
+    actor: str,
+    detail: dict[str, Any],
+) -> None:
+    trail = AuditTrail(thread_id_of(runtime.execution_info), pending["tool_call_id"])
+    with closing(connect(runtime.context.db_path)) as conn:
+        record_event(
+            conn,
+            trail,
+            action=pending["plan"]["action"],
+            member_id=pending["plan"]["member_id"],
+            event=event,
+            actor=actor,
+            detail=detail,
+        )
+
+
 def prepare_action(
     state: AssistantState, runtime: Runtime[AppContext]
 ) -> Command[Literal["human_review", "__end__"]]:
@@ -82,19 +106,23 @@ def prepare_action(
     except ValueError as error:
         return _stop(calls, f"Error: {error}", prompts.INVALID_ACTION_REPLY)
 
-    if plan.violations:
-        # A person cannot approve what the policy forbids, so do not ask.
-        result = "Blocked by policy: " + "; ".join(plan.violations)
-        return _stop(calls, result, blocked_reply(plan.violations))
-
     pending: PendingAction = {
         "tool_call_id": call["id"] or "",
         "plan": plan.model_dump(mode="json"),
     }
+    if plan.violations:
+        # A person cannot approve what the policy forbids, so do not ask.
+        _audit(runtime, pending, "blocked", ASSISTANT_ACTOR, {"violations": plan.violations})
+        result = "Blocked by policy: " + "; ".join(plan.violations)
+        return _stop(calls, result, blocked_reply(plan.violations))
+
+    _audit(runtime, pending, "requested", ASSISTANT_ACTOR, {"plan": pending["plan"]})
     return Command(goto="human_review", update={"pending_action": pending})
 
 
-def human_review(state: AssistantState) -> Command[Literal["action_tools", "__end__"]]:
+def human_review(
+    state: AssistantState, runtime: Runtime[AppContext]
+) -> Command[Literal["action_tools", "__end__"]]:
     """Pause until a person approves or rejects the stored plan.
 
     Resume with ``graph.invoke(Command(resume={"decision": "approve", "reviewer": "ana",
@@ -116,12 +144,18 @@ def human_review(state: AssistantState) -> Command[Literal["action_tools", "__en
                 f"{'.'.join(map(str, e['loc'])) or 'response'}: {e['msg']}" for e in exc.errors()
             )
 
+    # From here on the code runs once: only after a valid answer arrived.
     calls = _requested_calls(state)
+    actor = f"{decision.role}:{decision.reviewer}"
     if decision.decision == "reject":
+        _audit(runtime, pending, "rejected", actor, {"reason": decision.reason})
         result = f"Rejected by reviewer {decision.reviewer}. Reason: {decision.reason or '-'}"
         return _stop(calls, result, rejected_reply(decision))
     if pending["plan"]["requires_supervisor"] and decision.role != "supervisor":
+        _audit(runtime, pending, "rejected", actor, {"reason": "requires a supervisor"})
         return _stop(calls, "Rejected: requires a supervisor.", prompts.SUPERVISOR_REQUIRED_REPLY)
+
+    _audit(runtime, pending, "approved", actor, {"reason": decision.reason})
 
     approval: Approval = {
         **pending,

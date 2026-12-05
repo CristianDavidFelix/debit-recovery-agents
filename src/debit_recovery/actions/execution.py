@@ -8,7 +8,9 @@ agreement). So execution:
 2. plans again from the current data;
 3. executes only if the fresh plan is IDENTICAL to the approved one, otherwise it
    refuses and the action must be requested and reviewed again;
-4. records who approved it (``role:reviewer``).
+4. records who approved it (``role:reviewer``) and, given an ``AuditTrail``, writes
+   the "executed" audit record IN THE SAME TRANSACTION: the action and its record
+   are committed together or not at all. A blocked execution is audited too.
 
 This closes the "time of check to time of use" gap: what runs is exactly what a
 person saw and approved.
@@ -17,6 +19,7 @@ person saw and approved.
 import sqlite3
 from datetime import date
 
+from debit_recovery.actions.audit import AuditTrail, insert_event, record_event
 from debit_recovery.actions.plans import (
     ActionPlan,
     AgreementPlan,
@@ -46,22 +49,61 @@ def _replan(conn: sqlite3.Connection, approved: ActionPlan, as_of: date) -> Acti
 
 
 def execute_plan(
-    conn: sqlite3.Connection, approved: ActionPlan, *, as_of: date, approved_by: str
+    conn: sqlite3.Connection,
+    approved: ActionPlan,
+    *,
+    as_of: date,
+    approved_by: str,
+    trail: AuditTrail | None = None,
 ) -> int:
     """Write the approved action and return the new row's ID.
 
     Raises ``ActionBlockedError`` if the plan breaks a policy or no longer matches
-    the current data. Nothing is written in that case.
+    the current data. Nothing but the "execution_blocked" audit record is written
+    in that case.
     """
-    if approved.violations:
-        raise ActionBlockedError(approved.violations)
+    try:
+        if approved.violations:
+            raise ActionBlockedError(approved.violations)
+        row_id = _execute_in_transaction(conn, approved, as_of, approved_by, trail)
+    except ActionBlockedError as error:
+        if trail is not None:
+            record_event(
+                conn,
+                trail,
+                action=approved.action,
+                member_id=approved.member_id,
+                event="execution_blocked",
+                actor=approved_by,
+                detail={"reasons": error.reasons},
+            )
+        raise
+    return row_id
 
+
+def _execute_in_transaction(
+    conn: sqlite3.Connection,
+    approved: ActionPlan,
+    as_of: date,
+    approved_by: str,
+    trail: AuditTrail | None,
+) -> int:
     conn.execute("BEGIN IMMEDIATE")
     try:
         fresh = _replan(conn, approved, as_of)
         if fresh != approved:
             raise ActionBlockedError(fresh.violations or [PLAN_CHANGED])
         row_id = _insert(conn, approved, as_of=as_of, approved_by=approved_by)
+        if trail is not None:
+            insert_event(
+                conn,
+                trail,
+                action=approved.action,
+                member_id=approved.member_id,
+                event="executed",
+                actor=approved_by,
+                detail={"row_id": row_id},
+            )
     except BaseException:
         conn.rollback()
         raise

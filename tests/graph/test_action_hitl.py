@@ -11,6 +11,7 @@ from langgraph.graph import START, StateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.types import Command
 
+from debit_recovery.actions.audit import AuditTrail, events_for
 from debit_recovery.context import AppContext
 from debit_recovery.db.connection import connect
 from debit_recovery.db.seed import REFERENCE_DATE
@@ -214,3 +215,36 @@ def test_invalid_action_arguments_are_refused(context: AppContext) -> None:
 
     assert result["messages"][-1].text == prompts.INVALID_ACTION_REPLY
     assert "__interrupt__" not in result
+
+
+def audit_events(context: AppContext, thread_id: str = "t1") -> list[str]:
+    with closing(connect(context.db_path, read_only=True)) as conn:
+        rows = conn.execute(
+            "SELECT tool_call_id FROM action_audit WHERE thread_id = ? LIMIT 1", (thread_id,)
+        ).fetchone()
+        if rows is None:
+            return []
+        return [e.event for e in events_for(conn, AuditTrail(thread_id, rows[0]))]
+
+
+def test_audit_trail_of_an_approved_action(graph: Any, context: AppContext) -> None:
+    ask(graph, "Programa un reintento del débito de M0008", context)
+    assert audit_events(context) == ["requested"]
+
+    run(graph, Command(resume=APPROVE), context)
+
+    assert audit_events(context) == ["requested", "approved", "executed"]
+
+
+def test_audit_trail_of_a_rejected_action(graph: Any, context: AppContext) -> None:
+    ask(graph, "Programa un reintento del débito de M0008", context)
+    run(graph, Command(resume="mal formato"), context)  # invalid answers are not decisions
+    run(graph, Command(resume={**APPROVE, "decision": "reject"}), context)
+
+    assert audit_events(context) == ["requested", "rejected"]
+
+
+def test_audit_trail_of_a_blocked_action(graph: Any, context: AppContext) -> None:
+    ask(graph, "Crea un acuerdo de pago para M0001", context)
+
+    assert audit_events(context) == ["blocked"]

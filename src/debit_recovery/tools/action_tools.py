@@ -19,12 +19,14 @@ from typing import Any
 
 from langchain.tools import ToolRuntime, tool
 from langchain_core.tools import BaseTool
+from langgraph.runtime import ExecutionInfo
 from pydantic import Field, ValidationError
 
 from debit_recovery.actions import (
     ActionBlockedError,
     ActionPlan,
     AgreementPlan,
+    AuditTrail,
     RetryPlan,
     execute_plan,
     plan_debit_retry,
@@ -41,6 +43,12 @@ class AgreementInput(MemberIdInput):
         description="Number of monthly installments requested (policy: 2-6, up to 12 "
         "for debts above USD 1,500 with supervisor approval).",
     )
+
+
+def thread_id_of(execution_info: ExecutionInfo | None) -> str:
+    """The conversation a node or tool runs in (graphs without a checkpointer have none)."""
+    thread_id = execution_info.thread_id if execution_info else None
+    return str(thread_id) if thread_id else "no-thread"
 
 
 def _approved_plan(runtime: ToolRuntime[AppContext, Any]) -> tuple[ActionPlan, str] | str:
@@ -63,7 +71,13 @@ def _execute(runtime: ToolRuntime[AppContext, Any], result_key: str) -> str:
     plan, approved_by = approved
     with closing(connect(runtime.context.db_path)) as conn:
         try:
-            row_id = execute_plan(conn, plan, as_of=runtime.context.as_of, approved_by=approved_by)
+            row_id = execute_plan(
+                conn,
+                plan,
+                as_of=runtime.context.as_of,
+                approved_by=approved_by,
+                trail=AuditTrail(thread_id_of(runtime.execution_info), runtime.tool_call_id or ""),
+            )
         except ActionBlockedError as error:
             return f"Blocked: {'; '.join(error.reasons)}"
     result = plan.model_dump(mode="json", exclude={"violations"})
