@@ -10,7 +10,7 @@ all of them follow the same rules:
 """
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import closing
 from dataclasses import dataclass, field
 from typing import Any
@@ -48,6 +48,22 @@ class TurnResult:
 
 
 @dataclass(frozen=True)
+class Step:
+    """One graph step: the node that ran and what it returned (raw LangGraph update).
+
+    Clients decide how to show it: the CLI prints details, the API sends a summary.
+    ``node == "__interrupt__"`` means the graph paused for a human review.
+    """
+
+    node: str
+    update: Any
+
+
+# What a streamed turn yields: zero or more steps, then exactly one TurnResult.
+TurnEvent = Step | TurnResult
+
+
+@dataclass(frozen=True)
 class PendingReview:
     thread_id: str
     requested_at: str
@@ -68,16 +84,25 @@ class AssistantService:
         return {"configurable": {"thread_id": thread_id}}
 
     def ask(self, thread_id: str, text: str, *, on_step: StepCallback | None = None) -> TurnResult:
+        return _consume(self.ask_stream(thread_id, text), on_step)
+
+    def ask_stream(self, thread_id: str, text: str) -> Iterator[TurnEvent]:
+        """``ask`` step by step. The pending-approval check runs NOW, not on the first
+        ``next()``: a web server must be able to refuse before it starts streaming."""
         if self.pending_approval(thread_id) is not None:
             raise PendingApprovalError(f"Thread {thread_id} has an action waiting for review.")
-        return self._run({"messages": [HumanMessage(text)]}, thread_id, on_step)
+        return self._events({"messages": [HumanMessage(text)]}, thread_id)
 
     def review(
         self, thread_id: str, decision: ReviewDecision, *, on_step: StepCallback | None = None
     ) -> TurnResult:
+        return _consume(self.review_stream(thread_id, decision), on_step)
+
+    def review_stream(self, thread_id: str, decision: ReviewDecision) -> Iterator[TurnEvent]:
+        """``review`` step by step; the check runs before returning, as in ``ask_stream``."""
         if self.pending_approval(thread_id) is None:
             raise NoPendingApprovalError(f"Thread {thread_id} has no action waiting for review.")
-        return self._run(Command(resume=decision.model_dump()), thread_id, on_step)
+        return self._events(Command(resume=decision.model_dump()), thread_id)
 
     def pending_approval(self, thread_id: str) -> dict[str, Any] | None:
         """The approval request a thread is paused on, if any."""
@@ -102,13 +127,12 @@ class AssistantService:
                 pending.append(PendingReview(record.thread_id, record.recorded_at, request))
         return pending
 
-    def _run(self, value: Any, thread_id: str, on_step: StepCallback | None) -> TurnResult:
+    def _events(self, value: Any, thread_id: str) -> Iterator[TurnEvent]:
         config = self._config(thread_id)
         for step in self._graph.stream(value, config, context=self._context, stream_mode="updates"):
-            if on_step is not None:
-                for node, update in step.items():
-                    on_step(node, update)
-        return self._result(thread_id)
+            for node, update in step.items():
+                yield Step(node, update)
+        yield self._result(thread_id)
 
     def _result(self, thread_id: str) -> TurnResult:
         state = self._graph.get_state(self._config(thread_id))
@@ -125,3 +149,13 @@ class AssistantService:
             intent=state.values.get("intent"),
             citations=list(state.values.get("citations", [])),
         )
+
+
+def _consume(events: Iterator[TurnEvent], on_step: StepCallback | None) -> TurnResult:
+    """Run a streamed turn to the end, reporting each step; return its result."""
+    for event in events:
+        if isinstance(event, TurnResult):
+            return event
+        if on_step is not None:
+            on_step(event.node, event.update)
+    raise RuntimeError("the turn ended without a result")  # pragma: no cover
