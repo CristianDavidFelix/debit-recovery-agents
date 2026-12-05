@@ -35,6 +35,7 @@ TABLES = (
     "payment_agreements",
     "debit_retries",
     "action_audit",
+    "postcall_review_queue",
 )
 
 Profile = Literal["reliable", "struggling", "closing"]

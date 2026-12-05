@@ -51,6 +51,7 @@ def test_row_counts(tmp_path: Path) -> None:
     assert counts["payment_agreements"] > 0
     assert counts["debit_retries"] == 0  # only the action agent writes retries
     assert counts["action_audit"] == 0
+    assert counts["postcall_review_queue"] == 0
 
 
 def test_referential_integrity(seeded_db_path: Path) -> None:

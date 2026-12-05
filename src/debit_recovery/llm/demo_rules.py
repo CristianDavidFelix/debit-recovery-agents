@@ -15,6 +15,7 @@ from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
+from debit_recovery.llm.demo_postcall import call_analysis
 from debit_recovery.llm.demo_text import content_stems, normalize
 
 MEMBER_ID_RE = re.compile(r"\bm\d{4}\b", re.IGNORECASE)
@@ -165,6 +166,7 @@ def _policy_answer(messages: list[BaseMessage]) -> dict[str, Any]:
 _STRUCTURED_RULES: dict[str, Callable[[list[BaseMessage]], dict[str, Any]]] = {
     "RouteDecision": _route_decision,
     "PolicyAnswer": _policy_answer,
+    "CallAnalysis": call_analysis,
 }
 
 
