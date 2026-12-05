@@ -77,3 +77,30 @@ CREATE TABLE debit_retries (
     approved_by   TEXT NOT NULL,
     created_at    TEXT NOT NULL
 );
+
+-- Every decision about an action: requested, blocked by policy, approved or rejected
+-- by a person, executed or blocked at execution. Append-only: the triggers below
+-- reject UPDATE and DELETE, so history cannot be rewritten even by buggy code.
+CREATE TABLE action_audit (
+    audit_id     INTEGER PRIMARY KEY,
+    recorded_at  TEXT NOT NULL,  -- real UTC time, ISO 8601
+    thread_id    TEXT NOT NULL,  -- conversation that requested the action
+    tool_call_id TEXT NOT NULL,
+    action       TEXT NOT NULL,
+    member_id    TEXT,
+    event        TEXT NOT NULL CHECK (
+        event IN ('requested', 'blocked', 'approved', 'rejected', 'executed', 'execution_blocked')
+    ),
+    actor        TEXT NOT NULL,  -- 'assistant' or 'role:reviewer'
+    detail       TEXT NOT NULL   -- JSON: plan, violations, reason, created row ID
+);
+
+CREATE TRIGGER action_audit_no_update BEFORE UPDATE ON action_audit
+BEGIN
+    SELECT RAISE(ABORT, 'action_audit is append-only');
+END;
+
+CREATE TRIGGER action_audit_no_delete BEFORE DELETE ON action_audit
+BEGIN
+    SELECT RAISE(ABORT, 'action_audit is append-only');
+END;
