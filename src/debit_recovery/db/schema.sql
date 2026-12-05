@@ -112,11 +112,18 @@ END;
 -- unusable. A person reviews them; invalid data never reaches the calls table.
 CREATE TABLE postcall_review_queue (
     review_id        INTEGER PRIMARY KEY,
-    external_call_id TEXT NOT NULL,
+    -- UNIQUE: a call is reviewed once. A webhook delivered again (while pending or
+    -- after a dismissal) must not queue it a second time.
+    external_call_id TEXT NOT NULL UNIQUE,
     member_id        TEXT,
     queued_at        TEXT NOT NULL,  -- real UTC time, ISO 8601
     reason           TEXT NOT NULL CHECK (reason IN ('invalid_input', 'validation_failed')),
     issues           TEXT NOT NULL,  -- JSON list of what failed
     analysis         TEXT,           -- JSON of the last extraction attempt, if any
-    status           TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'resolved'))
+    call             TEXT NOT NULL,  -- JSON of the call, transcript with personal data MASKED
+    status           TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'resolved')),
+    resolution       TEXT CHECK (resolution IN ('saved', 'dismissed')),
+    resolved_by      TEXT,
+    resolved_at      TEXT,
+    CHECK ((status = 'resolved') = (resolution IS NOT NULL))
 );
