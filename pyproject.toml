@@ -10,6 +10,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "faker>=40.69",
     "fastapi>=0.165",
+    "httpx>=0.28",
     "langchain>=1.5",
     "langchain-chroma>=1.2",
     "langchain-core>=1.9",
@@ -62,8 +63,8 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# assert is the whole point of pytest
-"tests/**" = ["S101"]
+# assert is the whole point of pytest; tests use obviously fake secrets
+"tests/**" = ["S101", "S105", "S106"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]

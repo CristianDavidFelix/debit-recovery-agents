@@ -449,6 +449,7 @@ source = { editable = "." }
 dependencies = [
     { name = "faker" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "langchain" },
     { name = "langchain-chroma" },
     { name = "langchain-core" },
@@ -476,6 +477,7 @@ dev = [
 requires-dist = [
     { name = "faker", specifier = ">=40.69" },
     { name = "fastapi", specifier = ">=0.165" },
+    { name = "httpx", specifier = ">=0.28" },
     { name = "langchain", specifier = ">=1.5" },
     { name = "langchain-chroma", specifier = ">=1.2" },
     { name = "langchain-core", specifier = ">=1.9" },
