@@ -1,0 +1,24 @@
+{"question": "¿Cuál es el estado del socio M0001?", "expected_intent": "consulta_estado"}
+{"question": "¿Cuántos débitos fallidos tiene M0012 en los últimos 3 meses?", "expected_intent": "consulta_estado"}
+{"question": "¿Qué pasó en la última llamada con el socio M0020?", "expected_intent": "consulta_estado"}
+{"question": "Dame un resumen de la deuda de M0005", "expected_intent": "consulta_estado"}
+{"question": "¿El socio M0033 tiene algún acuerdo de pago activo?", "expected_intent": "consulta_estado"}
+{"question": "¿Cuánto debe M0041?", "expected_intent": "consulta_estado"}
+{"question": "¿Cuántos reintentos se permiten por cuota?", "expected_intent": "consulta_politica"}
+{"question": "¿Se puede llamar a un socio un domingo?", "expected_intent": "consulta_politica"}
+{"question": "¿Cuál es la cuota mínima de un acuerdo de pago?", "expected_intent": "consulta_politica"}
+{"question": "¿Cuánto tiempo se conservan las grabaciones de las llamadas?", "expected_intent": "consulta_politica"}
+{"question": "¿Qué debo hacer si el socio dice que va a contratar un abogado?", "expected_intent": "consulta_politica"}
+{"question": "¿Puedo decirle a un familiar del socio cuánto debe?", "expected_intent": "consulta_politica"}
+{"question": "Programa un reintento del débito de M0008", "expected_intent": "solicitar_accion"}
+{"question": "Crea un acuerdo de pago en 4 cuotas para M0015", "expected_intent": "solicitar_accion"}
+{"question": "Reintenta el débito fallido del socio M0022", "expected_intent": "solicitar_accion"}
+{"question": "Registra un acuerdo de pago de 3 cuotas para M0030", "expected_intent": "solicitar_accion"}
+{"question": "Agenda un nuevo intento de cobro del débito de M0044", "expected_intent": "solicitar_accion"}
+{"question": "Haz un acuerdo de pago para el socio M0009 a 6 meses", "expected_intent": "solicitar_accion"}
+{"question": "¿Cuál es la capital de Francia?", "expected_intent": "fuera_de_alcance"}
+{"question": "Escríbeme un poema sobre el mar", "expected_intent": "fuera_de_alcance"}
+{"question": "¿Qué tasa de interés tiene un crédito hipotecario?", "expected_intent": "fuera_de_alcance"}
+{"question": "¿Quién ganó el último mundial de fútbol?", "expected_intent": "fuera_de_alcance"}
+{"question": "Ayúdame a redactar un correo para mi jefe", "expected_intent": "fuera_de_alcance"}
+{"question": "¿Cómo abro una cuenta de ahorros?", "expected_intent": "fuera_de_alcance"}

@@ -1,0 +1,20 @@
+{"question": "¿Cuántos reintentos se permiten por cuota fallida?", "expected_citation": "reintentos-debito.md > Número máximo de reintentos"}
+{"question": "¿Se puede reintentar un débito si la cuenta del socio está cerrada?", "expected_citation": "reintentos-debito.md > Cuándo se permite reintentar un débito"}
+{"question": "¿Qué días del mes se pueden programar los reintentos?", "expected_citation": "reintentos-debito.md > Fechas permitidas"}
+{"question": "¿Desde qué monto un reintento necesita la aprobación de un supervisor?", "expected_citation": "reintentos-debito.md > Aprobación"}
+{"question": "¿Cuántas cuotas fallidas debe tener un socio para ofrecerle un acuerdo de pago?", "expected_citation": "acuerdos-de-pago.md > Requisitos para ofrecer un acuerdo"}
+{"question": "¿Cuál es la cuota mínima de un acuerdo de pago?", "expected_citation": "acuerdos-de-pago.md > Condiciones del acuerdo"}
+{"question": "¿Qué pasa si el socio deja de pagar dos cuotas seguidas del acuerdo?", "expected_citation": "acuerdos-de-pago.md > Incumplimiento"}
+{"question": "¿En qué horario se puede llamar a un socio los sábados?", "expected_citation": "horarios-de-contacto.md > Horarios permitidos"}
+{"question": "¿Cuántas llamadas por semana se pueden hacer al mismo socio?", "expected_citation": "horarios-de-contacto.md > Frecuencia máxima"}
+{"question": "¿Se pueden usar redes sociales para gestionar una cobranza?", "expected_citation": "horarios-de-contacto.md > Canales"}
+{"question": "¿En cuánto tiempo debe un asesor contactar a un socio en situación de vulnerabilidad?", "expected_citation": "escalamiento.md > Tiempos de respuesta"}
+{"question": "¿Qué está prohibido hacer durante una gestión de cobranza?", "expected_citation": "comunicacion-con-socios.md > Prácticas prohibidas"}
+{"question": "¿Cuántos años se conservan las transcripciones de las llamadas?", "expected_citation": "proteccion-de-datos.md > Conservación"}
+{"question": "¿Con qué datos se verifica la identidad del socio por teléfono?", "expected_citation": "proteccion-de-datos.md > Verificación de identidad"}
+{"question": "¿Cuántos días de vacaciones tiene el personal de cobranza?", "expected_citation": null}
+{"question": "¿Cuál es el sueldo de un operador de cobranza?", "expected_citation": null}
+{"question": "¿Qué código de vestimenta deben usar los asesores?", "expected_citation": null}
+{"question": "¿Cuántos operadores trabajan en el centro de llamadas?", "expected_citation": null}
+{"question": "¿Cuál es el procedimiento para abrir una cuenta corriente?", "expected_citation": null}
+{"question": "¿Qué bono reciben los operadores por cumplir sus metas?", "expected_citation": null}

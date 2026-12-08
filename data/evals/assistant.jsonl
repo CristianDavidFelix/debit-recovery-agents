@@ -1,0 +1,8 @@
+{"question": "¿Cuál es el estado del socio M0001?", "expected_intent": "consulta_estado", "expected_tool": "get_member_status", "expected_args": {"member_id": "M0001"}}
+{"question": "¿Cuántos débitos fallidos tuvo M0012 en los últimos 6 meses?", "expected_intent": "consulta_estado", "expected_tool": "get_failed_debits", "expected_args": {"member_id": "M0012", "months": 6}}
+{"question": "¿Cómo terminó la última llamada con M0020?", "expected_intent": "consulta_estado", "expected_tool": "get_last_call_outcome", "expected_args": {"member_id": "M0020"}}
+{"question": "Muéstrame los débitos fallidos de M0005 de los últimos 3 meses", "expected_intent": "consulta_estado", "expected_tool": "get_failed_debits", "expected_args": {"member_id": "M0005", "months": 3}}
+{"question": "¿En qué situación está la cuenta de M0033?", "expected_intent": "consulta_estado", "expected_tool": "get_member_status", "expected_args": {"member_id": "M0033"}}
+{"question": "Programa un reintento del débito de M0008", "expected_intent": "solicitar_accion", "expected_tool": "schedule_debit_retry", "expected_args": {"member_id": "M0008"}}
+{"question": "Crea un acuerdo de pago en 4 cuotas para M0008", "expected_intent": "solicitar_accion", "expected_tool": "create_payment_agreement", "expected_args": {"member_id": "M0008", "installments": 4}}
+{"question": "Arma un acuerdo de pago para M0015", "expected_intent": "solicitar_accion", "expected_tool": "create_payment_agreement", "expected_args": {"member_id": "M0015"}}
