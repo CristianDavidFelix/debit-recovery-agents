@@ -60,5 +60,6 @@ changing providers does not touch the API.
   would not change.
 - One shared API key cannot tell clients apart or be revoked for just one of them.
   Acceptable for a single UI and a single n8n; not for third parties.
-- The n8n workflow was written against the n8n node source but has not been imported
-  into a live n8n instance yet (`docs/voice-integration.md` says so).
+- The n8n workflow was verified end to end with n8n 3.5.4 in Docker: a sample event
+  went in, a signed call came out, and it was saved. A re-delivery was a duplicate
+  (details in `docs/voice-integration.md`).

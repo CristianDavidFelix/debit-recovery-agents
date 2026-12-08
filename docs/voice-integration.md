@@ -100,9 +100,28 @@ synthetic call-0001. Use it to test the workflow:
 curl.exe -X POST http://localhost:5678/webhook-test/voice/call-ended -H "Content-Type: application/json" --data-binary "@docs/integrations/sample-voice-payload.json"
 ```
 
-Verification status: the node types, versions and parameter names were checked
-against the n8n source (Webhook 2.3, Code 2, Crypto 2, HTTP Request 4.5). The workflow
-has **not yet been imported and run** in a live n8n instance.
+Verified on 2026-12-08 with n8n 3.5.4 in Docker (`docker.n8n.io/n8nio/n8n`):
+- the workflow and a `crypto` credential imported from the CLI
+  (`n8n import:workflow`, `n8n import:credentials`) and the workflow activated
+  (`n8n publish:workflow`);
+- `sample-voice-payload.json`, posted to the production webhook, reached the API
+  signed, passed verification and was saved;
+- posting it again returned `duplicate`.
+
+The API ran on the host bound to `127.0.0.1:8000`, and Docker Desktop for Windows
+routed `host.docker.internal` to it. On Linux, add
+`--add-host=host.docker.internal:host-gateway` to `docker run`.
+
+Not exercised: the HTTP Request node's retries (`retryOnFail`, 3 tries, 5 s apart).
+
+To run it yourself:
+
+```powershell
+docker run -d --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
+# open http://localhost:5678, create the owner account, import the workflow,
+# create a Crypto credential with your WEBHOOK_SECRET, select it in "Sign", activate.
+curl.exe -X POST http://localhost:5678/webhook/voice/call-ended -H "Content-Type: application/json" --data-binary "@docs/integrations/sample-voice-payload.json"
+```
 
 ## Production notes (not implemented)
 
