@@ -33,6 +33,13 @@ dev = [
     "pytest-cov>=7.1",
     "ruff>=0.17",
 ]
+ui = [
+    "streamlit>=1.68",
+]
+
+[tool.uv]
+# `uv sync` installs the UI too; an API-only image can use `uv sync --no-group ui`.
+default-groups = ["dev", "ui"]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]

@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     webhook_secret: SecretStr | None = None
     webhook_tolerance_seconds: int = Field(default=300, ge=1)  # replay window
 
+    # --- Streamlit UI: where the API is (the UI is just another API client)
+    api_url: str = "http://127.0.0.1:8000"
+
     # --- RAG over the policy documents
     policies_dir: Path = Path("data/policies")
     chroma_dir: Path = Path("data/chroma")
