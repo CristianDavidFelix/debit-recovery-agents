@@ -62,15 +62,30 @@ uv run uvicorn debit_recovery.api:create_app --factory --reload   # http://127.0
 | `GET` | `/approvals` | Actions waiting for a reviewer |
 | `GET` | `/threads/{id}/approval` | The pending request of one conversation |
 | `POST` | `/threads/{id}/approval` | `{"decision": "approve" \| "reject", "reviewer", "role"?, "reason"?}` |
+| `POST` | `/webhooks/call-completed` | A finished call (`CallRecord`), HMAC-signed; returns saved / duplicate / queued_for_review |
+| `GET` | `/postcall/reviews` | Calls the pipeline could not validate (transcripts masked) |
+| `GET` | `/postcall/reviews/{id}` | One queued call |
+| `POST` | `/postcall/reviews/{id}/resolve` | `{"reviewer", "analysis"}`: validated like the model's output |
+| `POST` | `/postcall/reviews/{id}/dismiss` | `{"reviewer"}`: close without saving |
 
 `/chat` streams `thread`, then one `step` per graph node (node, intent, tool names,
 never tool results), then `answer` or `approval_required`, or `error` if the turn
 fails midway. Checks that can fail (invalid body, a thread waiting for review: 409)
 run before the stream starts, because once it starts the status is already 200.
 
-The API has no authentication yet, so do not expose it outside your machine. Two
-simultaneous requests on the same conversation are not serialized; the demo assumes
-one client per conversation.
+**Security** ([ADR 0008](docs/adr/0008-api-authentication-and-signed-webhook.md)):
+- Set `API_AUTH_KEY` in `.env`, and every route except `/health` and the webhook then
+  requires the `X-API-Key` header. Unset, the API is open (fine on localhost; a
+  warning is logged).
+- The webhook verifies an HMAC-SHA256 signature with `WEBHOOK_SECRET`, and is
+  disabled while that is unset.
+
+Limit: two simultaneous requests on the same conversation are not serialized; the
+demo assumes one client per conversation.
+
+Voice platform or n8n integration, the signature format, and a signed test sender
+(`scripts/send_call.py`) are described in
+[docs/voice-integration.md](docs/voice-integration.md).
 
 ## Post-call analysis
 
