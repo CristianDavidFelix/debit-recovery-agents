@@ -1,0 +1,133 @@
+{
+  "name": "Debit Recovery - call completed",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice/call-ended",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Voice platform: call ended",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5b0c1d1e-6a0f-4e0b-9d4c-1f6c2a7e3b01",
+      "webhookId": "0f4f4d2a-3c55-4b8e-a0d6-6f2b9a1c7d10"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Adapt the voice platform's payload to the API's CallRecord.\n// The payload shape below is ILLUSTRATIVE (see docs/voice-integration.md):\n// change only this mapping for a real platform; the API stays the same.\nconst ROLE = { bot: 'agent', customer: 'user' };\n\nreturn $input.all().map((item) => {\n  const call = item.json.body.call;\n  const record = {\n    external_call_id: call.id,\n    member_id: call.metadata.member_id,\n    started_at: call.started_at,\n    duration_seconds: call.duration_seconds,\n    transcript: call.transcript.map((t) => ({ role: ROLE[t.speaker] ?? 'system', text: t.text })),\n  };\n  // `body` is the exact string that is signed AND sent: never re-serialize it.\n  return {\n    json: {\n      timestamp: String(Math.floor(Date.now() / 1000)),\n      body: JSON.stringify(record),\n    },\n  };\n});\n"
+      },
+      "name": "Map to CallRecord",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "5b0c1d1e-6a0f-4e0b-9d4c-1f6c2a7e3b02"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.timestamp }}.{{ $json.body }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "name": "Sign (HMAC-SHA256)",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "5b0c1d1e-6a0f-4e0b-9d4c-1f6c2a7e3b03"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/webhooks/call-completed",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Webhook-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-Webhook-Signature",
+              "value": "=sha256={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {}
+      },
+      "name": "Send to Debit Recovery API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        0
+      ],
+      "id": "5b0c1d1e-6a0f-4e0b-9d4c-1f6c2a7e3b04",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Voice platform: call ended": {
+      "main": [
+        [
+          {
+            "node": "Map to CallRecord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to CallRecord": {
+      "main": [
+        [
+          {
+            "node": "Sign (HMAC-SHA256)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign (HMAC-SHA256)": {
+      "main": [
+        [
+          {
+            "node": "Send to Debit Recovery API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

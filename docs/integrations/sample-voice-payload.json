@@ -1,0 +1,41 @@
+{
+  "event": "call.ended",
+  "call": {
+    "id": "call-0001",
+    "started_at": "2026-11-23T11:44:00",
+    "duration_seconds": 161,
+    "metadata": {
+      "member_id": "M0047"
+    },
+    "transcript": [
+      {
+        "speaker": "bot",
+        "text": "Buenos días, le habla Sofía, asistente automatizada de la Cooperativa Sierra. ¿Hablo con Daniel?"
+      },
+      {
+        "speaker": "customer",
+        "text": "Sí, soy yo."
+      },
+      {
+        "speaker": "bot",
+        "text": "Para verificar su identidad, ¿me confirma los cuatro últimos dígitos de su cédula?"
+      },
+      {
+        "speaker": "customer",
+        "text": "Claro, 6574."
+      },
+      {
+        "speaker": "bot",
+        "text": "Gracias. Le llamo porque su débito automático de 385 dólares no se pudo realizar por fondos insuficientes."
+      },
+      {
+        "speaker": "customer",
+        "text": "Sí, disculpe. Puedo pagar los 385 dólares el miércoles 2 de diciembre."
+      },
+      {
+        "speaker": "bot",
+        "text": "Perfecto, registro su compromiso de pago de 385 dólares para el miércoles 2 de diciembre. Gracias por su tiempo."
+      }
+    ]
+  }
+}
