@@ -34,6 +34,10 @@ with st.sidebar:
         st.caption(f":material/error: API no disponible en {get_settings().api_url}")
     st.caption("Datos 100 % sintéticos: cooperativas y socios ficticios.")
 
+# The page scripts live in views/, NOT pages/: a pages/ folder next to the entry
+# script switches on Streamlit's legacy multipage mode, and opening /approvals
+# directly then runs the page WITHOUT this script (no api_client). Found in the
+# browser; AppTest always starts from the entry script, so it did not show it.
 pages = [
     st.Page("views/chat.py", title="Asistente", icon=":material/chat:", default=True),
     st.Page("views/approvals.py", title="Aprobaciones", icon=":material/gavel:"),
