@@ -9,10 +9,11 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
-from debit_recovery.api.routes import approvals, chat, health
-from debit_recovery.bootstrap import open_assistant_service
+from debit_recovery.api.dependencies import require_api_key
+from debit_recovery.api.routes import approvals, chat, health, postcall, webhooks
+from debit_recovery.bootstrap import build_postcall_processor, open_assistant_service
 from debit_recovery.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with open_assistant_service(settings) as service:
             app.state.settings = settings
             app.state.service = service
+            app.state.postcall = build_postcall_processor(settings)
+            if settings.api_auth_key is None:
+                logger.warning(
+                    "API_AUTH_KEY is not set: the API is open. Use it on localhost only."
+                )
+            if settings.webhook_secret is None:
+                logger.info("WEBHOOK_SECRET is not set: /webhooks/call-completed is disabled.")
             logger.info(
                 "API ready (model: %s)", "DEMO" if settings.demo_mode else settings.llm_model
             )
@@ -43,7 +51,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         "Synthetic data only.",
         lifespan=lifespan,
     )
+    # /health is public (load balancers, Docker); the webhook has its own signature
+    # check; everything else needs the API key.
+    protected = [Depends(require_api_key)]
     app.include_router(health.router)
-    app.include_router(chat.router)
-    app.include_router(approvals.router)
+    app.include_router(webhooks.router)
+    app.include_router(chat.router, dependencies=protected)
+    app.include_router(approvals.router, dependencies=protected)
+    app.include_router(postcall.router, dependencies=protected)
     return app

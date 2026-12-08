@@ -1,8 +1,8 @@
 """Human review of actions the assistant proposed (see ADR 0006).
 
-The decision is validated as ``ReviewDecision`` before it reaches the graph. Note:
-the reviewer's identity is taken from the body; until the API has authentication
-(next session) anyone who can reach it can approve. Do not expose it publicly.
+The decision is validated as ``ReviewDecision`` before it reaches the graph. The API
+key authenticates the client application; the reviewer's identity comes from the body
+(per-user sign-in is out of scope, see ADR 0008).
 """
 
 from typing import Annotated, Any

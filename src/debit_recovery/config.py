@@ -56,6 +56,15 @@ class Settings(BaseSettings):
     as_of_date: date | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
+    # --- HTTP API
+    # Required in the X-API-Key header of every endpoint except /health and the
+    # webhook. Unset = open API (fine on localhost; a warning is logged at startup).
+    api_auth_key: SecretStr | None = None
+    # Shared secret that signs /webhooks/call-completed requests (HMAC-SHA256).
+    # Unset = the webhook is disabled (503): it never accepts unsigned calls.
+    webhook_secret: SecretStr | None = None
+    webhook_tolerance_seconds: int = Field(default=300, ge=1)  # replay window
+
     # --- RAG over the policy documents
     policies_dir: Path = Path("data/policies")
     chroma_dir: Path = Path("data/chroma")

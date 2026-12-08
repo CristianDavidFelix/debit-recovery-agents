@@ -10,33 +10,9 @@ from fastapi.testclient import TestClient
 
 from debit_recovery.api import create_app
 from debit_recovery.config import Settings
-from debit_recovery.db.seed import REFERENCE_DATE
 
 APPROVE = {"decision": "approve", "reviewer": "ana.perez", "reason": "Confirmó fondos"}
 RETRY_M0008 = "Programa un reintento del débito de M0008"
-
-
-@pytest.fixture(autouse=True)
-def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("DEMO_MODE", "DATABASE_PATH", "CHECKPOINT_DB_PATH", "CHROMA_DIR", "AS_OF_DATE"):
-        monkeypatch.delenv(name, raising=False)
-
-
-@pytest.fixture
-def settings(writable_db_path: Path, policy_index_dir: Path, tmp_path: Path) -> Settings:
-    return Settings(
-        _env_file=None,
-        database_path=writable_db_path,
-        checkpoint_db_path=tmp_path / "checkpoints.db",
-        chroma_dir=policy_index_dir,
-        as_of_date=REFERENCE_DATE,
-    )
-
-
-@pytest.fixture
-def client(settings: Settings) -> Iterator[TestClient]:
-    with TestClient(create_app(settings)) as test_client:  # `with` runs the lifespan
-        yield test_client
 
 
 def sse_events(text: str) -> list[tuple[str, Any]]:
