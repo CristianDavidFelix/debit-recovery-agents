@@ -184,7 +184,7 @@ def test_demo_policy_answer_quotes_the_excerpt_that_covers_the_question() -> Non
 
     assert answer.answerable
     assert answer.citations == ["doc.md > Horarios"]
-    assert answer.answer == "Según la política: No se llama los domingos ni feriados."
+    assert answer.answer == "Según la política:\n\nNo se llama los domingos ni feriados."
 
 
 def test_demo_policy_answer_is_not_answerable_when_key_terms_are_missing() -> None:

@@ -158,7 +158,8 @@ def _policy_answer(messages: list[BaseMessage]) -> dict[str, Any]:
     _header, _, body = best["body"].partition("\n")  # drop the "Title > Section" line
     return {
         "answerable": True,
-        "answer": f"Según la política: {body.strip()}",
+        # Blank line: the excerpt may start with a list, which Markdown must see as one.
+        "answer": f"Según la política:\n\n{body.strip()}",
         "citations": [best["citation"]],
     }
 
