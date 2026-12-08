@@ -92,14 +92,20 @@ Voice platform or n8n integration, the signature format, and a signed test sende
 The UI is one more client of the HTTP API, so start the API first:
 
 ```powershell
-uv run uvicorn debit_recovery.api:create_app --factory            # terminal 1
-uv run streamlit run src/debit_recovery/ui/app.py                  # terminal 2: http://localhost:8501
+uv run uvicorn debit_recovery.api:create_app --factory                                   # terminal 1
+uv run streamlit run src/debit_recovery/ui/app.py --server.address 127.0.0.1            # terminal 2
 ```
 
-Chat with the assistant and watch each agent step as it streams in. When the
-assistant proposes an action, an approval card appears and the chat waits until a
-reviewer approves or rejects it. The UI reads `API_URL` and sends `API_AUTH_KEY`
-from `.env`.
+Open http://localhost:8501. Without `--server.address`, Streamlit listens on every
+network interface.
+
+| Page | What it does |
+|------|--------------|
+| Asistente | Chat; each agent step streams in. An action proposal shows an approval card and the chat waits for a decision. |
+| Aprobaciones | Every action waiting for a reviewer, from any conversation, with approve/reject. |
+| Revisión post-llamada | Calls the pipeline could not validate: issues, masked transcript, and a form pre-filled with the model's analysis to correct and save, or dismiss. |
+
+The UI reads `API_URL` and sends `API_AUTH_KEY` from `.env`.
 
 ## Post-call analysis
 
