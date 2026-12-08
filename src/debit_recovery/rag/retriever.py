@@ -42,6 +42,10 @@ class PolicyRetriever:
         self._top_k = top_k
         self._min_relevance = min_relevance
 
+    @property
+    def min_relevance(self) -> float:
+        return self._min_relevance
+
     @classmethod
     def open(
         cls,

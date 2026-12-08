@@ -27,6 +27,8 @@ htmlcov/
 data/*.db
 data/*.db-*
 data/chroma/
+# Evaluation runs (an official run is copied to docs/evals/ on purpose)
+data/eval_runs/
 *.sqlite
 
 # --- OS / editors
