@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     embeddings_model: str | None = None
     llm_temperature: float = 0.0
+    # Client-side throttle for the chat model, below the provider's quota so a batch
+    # (evals, a backlog of calls) waits instead of failing with 429. Gemini's free
+    # tier for flash-lite allows 15 requests/minute; 12 leaves headroom.
+    llm_requests_per_minute: float = Field(default=12, gt=0)
 
     google_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None

@@ -11,6 +11,7 @@ from langchain.chat_models import init_chat_model
 from langchain.embeddings import init_embeddings
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
+from langchain_core.rate_limiters import InMemoryRateLimiter
 
 from debit_recovery.config import Settings
 from debit_recovery.llm.demo import DemoChatModel
@@ -28,6 +29,11 @@ def get_chat_model(settings: Settings) -> BaseChatModel:
     # Settings already validates this at startup; the check also narrows the types.
     if settings.llm_model is None or settings.api_key is None:
         raise ValueError("LLM_MODEL and the provider API key are required when DEMO_MODE=false")
+    # One token bucket per model instance: every node of a graph shares it.
+    # max_bucket_size=1: no bursts, requests are spaced evenly.
+    rate_limiter = InMemoryRateLimiter(
+        requests_per_second=settings.llm_requests_per_minute / 60, max_bucket_size=1
+    )
     model = init_chat_model(
         settings.llm_model,
         model_provider=settings.llm_provider,
@@ -35,6 +41,7 @@ def get_chat_model(settings: Settings) -> BaseChatModel:
         temperature=settings.llm_temperature,
         timeout=REQUEST_TIMEOUT_SECONDS,
         max_retries=MAX_RETRIES,
+        rate_limiter=rate_limiter,
     )
     if not isinstance(model, BaseChatModel):  # a fixed model, not a configurable one
         raise TypeError(f"Unexpected model type: {type(model).__name__}")

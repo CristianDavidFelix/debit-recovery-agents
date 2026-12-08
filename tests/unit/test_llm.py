@@ -2,6 +2,7 @@
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.rate_limiters import InMemoryRateLimiter
 from pydantic import BaseModel
 
 from debit_recovery.config import Settings
@@ -43,6 +44,23 @@ def test_factory_builds_configured_provider_without_network(
 
     assert type(model).__name__ == "ChatGoogleGenerativeAI"
     assert model.model == "some-gemini-model"  # type: ignore[attr-defined]
+
+
+def test_real_model_is_throttled_to_the_configured_rate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for name, value in {
+        "DEMO_MODE": "false", "LLM_PROVIDER": "google_genai", "LLM_MODEL": "some-gemini-model",
+        "EMBEDDINGS_MODEL": "some-embeddings", "GOOGLE_API_KEY": "test-not-a-real-key",
+        "LLM_REQUESTS_PER_MINUTE": "12",
+    }.items():  # fmt: skip
+        monkeypatch.setenv(name, value)
+
+    model = get_chat_model(Settings(_env_file=None))
+
+    assert isinstance(model.rate_limiter, InMemoryRateLimiter)
+    assert model.rate_limiter.requests_per_second == pytest.approx(12 / 60)
+    assert model.rate_limiter.max_bucket_size == 1
 
 
 def test_embeddings_factory_returns_demo_embeddings_in_demo_mode() -> None:
