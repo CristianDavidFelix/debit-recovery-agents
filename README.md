@@ -127,9 +127,38 @@ uv run python scripts/review_calls.py dismiss 1 --reviewer ana.perez
 ```
 
 In demo mode the rule-based model was written for these templates, so it gets them all
-right; that says nothing about a real model. Extraction quality will be measured with
-evals against `expected.jsonl` (pending to run). After pulling a schema change, rebuild
+right; that says nothing about a real model. Extraction quality is measured by the
+post-call eval suite against `expected.jsonl` (see Evaluations). After pulling a schema change, rebuild
 the local database with `scripts/seed_db.py`.
+
+## Evaluations
+
+`scripts/run_evals.py` runs four suites on hand-written cases
+([data/evals](data/evals/README.md)) through the project's real code, and writes a JSON
+and a Markdown report to `data/eval_runs/` (git-ignored):
+
+| Suite | Cases | Measures |
+|-------|-------|----------|
+| router | 24 | intent accuracy, overall and per intent |
+| policy | 20 | answers citing the right section; says "not found" when no policy covers it; retrieval hit@k; a relevance-threshold sweep |
+| assistant | 8 | full turns: intent, the right tool with the right arguments, completed |
+| postcall | 24 calls | every extracted field against the ground truth; valid on first attempt; queued for review |
+
+Each run uses a fresh seeded database in a temporary folder, so nothing is written to
+`data/debit_recovery.db`. Model requests and tokens are counted per suite.
+
+```powershell
+uv run python scripts/run_evals.py --suite router --limit 3   # quick check
+uv run python scripts/run_evals.py                             # all suites, demo mode
+```
+
+With a real model (`DEMO_MODE=false`) the script prints the most requests the run can
+make and runs only with `--yes`. Requests are spaced to `LLM_REQUESTS_PER_MINUTE`
+(default 12, under the Gemini free tier's 15) so a full run stays within free quotas.
+Run `scripts/ingest_policies.py` first so the policy index uses the real embeddings.
+
+Demo-mode results only show that the harness works: the rule-based model was written
+for these cases. Results with a real model: pending to run.
 
 ## Synthetic data
 
