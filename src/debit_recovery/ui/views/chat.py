@@ -7,7 +7,8 @@ import httpx
 import streamlit as st
 
 from debit_recovery.ui.client import ApiClient, ApiError
-from debit_recovery.ui.format import ROLE_LABELS, error_text, safe_markdown, step_label
+from debit_recovery.ui.components import decision_form
+from debit_recovery.ui.format import error_text, safe_markdown, step_label
 
 client: ApiClient = st.session_state.api_client
 state = st.session_state
@@ -67,18 +68,16 @@ def approval_card(pending: dict[str, Any]) -> None:
             st.error(request["error"])
         with st.expander("Detalle del plan"):
             st.json(request["plan"])
-        with st.form("review"):
-            reviewer = st.text_input("Revisor", placeholder="ana.perez")
-            role = st.selectbox("Rol", list(ROLE_LABELS), format_func=ROLE_LABELS.__getitem__)
-            reason = st.text_input("Motivo (opcional)")
-            approve_col, reject_col = st.columns(2)
-            approve = approve_col.form_submit_button("Aprobar", type="primary", width="stretch")
-            reject = reject_col.form_submit_button("Rechazar", width="stretch")
-    if not (approve or reject):
+        submitted = decision_form("chat-review")
+    if submitted is None:
         return
     try:
         result = client.decide(
-            pending["thread_id"], "approve" if approve else "reject", reviewer.strip(), role, reason
+            pending["thread_id"],
+            submitted.decision,
+            submitted.reviewer,
+            submitted.role,
+            submitted.reason,
         )
     except ApiError as error:
         st.error(f"No se aplicó la decisión: {error_text(error.detail)}")

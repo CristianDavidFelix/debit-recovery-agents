@@ -80,3 +80,30 @@ class ApiClient:
         _raise_for_status(response)
         result: dict[str, Any] = response.json()
         return result
+
+    # ------------------------------------------------------------------ post-call reviews
+    def pending_call_reviews(self) -> list[dict[str, Any]]:
+        response = self._http.get("/postcall/reviews")
+        _raise_for_status(response)
+        result: list[dict[str, Any]] = response.json()
+        return result
+
+    def resolve_call_review(
+        self, review_id: int, reviewer: str, analysis: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Save a corrected analysis. A 422 ``ApiError`` lists the failed checks."""
+        response = self._http.post(
+            f"/postcall/reviews/{review_id}/resolve",
+            json={"reviewer": reviewer, "analysis": analysis},
+        )
+        _raise_for_status(response)
+        result: dict[str, Any] = response.json()
+        return result
+
+    def dismiss_call_review(self, review_id: int, reviewer: str) -> dict[str, Any]:
+        response = self._http.post(
+            f"/postcall/reviews/{review_id}/dismiss", json={"reviewer": reviewer}
+        )
+        _raise_for_status(response)
+        result: dict[str, Any] = response.json()
+        return result

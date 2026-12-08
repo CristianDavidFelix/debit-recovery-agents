@@ -1,12 +1,18 @@
 """The UI's API client against the real API in memory (FastAPI TestClient)."""
 
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from debit_recovery.api import create_app
 from debit_recovery.config import Settings
+from debit_recovery.postcall.samples import load_calls
 from debit_recovery.ui.client import ApiClient, ApiError
+
+TRANSCRIPTS = Path(__file__).resolve().parents[2] / "data" / "transcripts"
+CALLS = {c.external_call_id: c for c in load_calls(TRANSCRIPTS / "calls.jsonl")}
 
 
 @pytest.fixture
@@ -66,3 +72,34 @@ def test_from_settings_configures_url_and_key(settings: Settings) -> None:
 
     assert str(http.base_url) == "http://api.example:9000"
     assert http.headers["X-API-Key"] == "k"
+
+
+def queue_call(client: TestClient, call_id: str, **changes: object) -> None:
+    """Put a call in the post-call review queue through the app's own pipeline."""
+    call = CALLS[call_id].model_copy(update=changes)
+    assert client.app.state.postcall.process(call).status == "queued_for_review"  # type: ignore[attr-defined]
+
+
+def test_call_review_queue_round_trip(client: TestClient, api: ApiClient) -> None:
+    queue_call(client, "call-0002", member_id="M9999")  # unknown member
+    queue_call(client, "call-0001", transcript=[])  # unusable input
+    first, second = api.pending_call_reviews()
+    dropped = {
+        "summary": "Llamada sin transcripción.",
+        "outcome": "dropped",
+        "promised_amount_usd": None,
+        "promised_on": None,
+        "escalation_reason": "none",
+        "needs_human_followup": False,
+    }
+
+    with pytest.raises(ApiError) as unknown_member:
+        api.resolve_call_review(first["review_id"], "ana.perez", dropped)
+    dismissed = api.dismiss_call_review(first["review_id"], "ana.perez")
+    saved = api.resolve_call_review(second["review_id"], "ana.perez", dropped)
+
+    assert unknown_member.value.status_code == 422
+    assert "unknown member_id" in unknown_member.value.detail[0]
+    assert dismissed["resolution"] == "dismissed"
+    assert saved["resolution"] == "saved"
+    assert api.pending_call_reviews() == []

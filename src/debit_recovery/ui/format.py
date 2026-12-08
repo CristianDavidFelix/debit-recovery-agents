@@ -1,5 +1,6 @@
 """Pure display helpers of the UI (no Streamlit import, so they are unit-tested)."""
 
+from datetime import date
 from typing import Any
 
 NODE_LABELS = {
@@ -20,6 +21,26 @@ INTENT_LABELS = {
     "fuera_de_alcance": "fuera de alcance",
 }
 ROLE_LABELS = {"operator": "Operador", "supervisor": "Supervisor"}
+OUTCOME_LABELS = {
+    "promise_to_pay": "Promesa de pago",
+    "refused": "No acepta pagar",
+    "wrong_number": "Número equivocado",
+    "requested_human": "Pidió hablar con una persona",
+    "dropped": "Llamada cortada",
+    "no_answer": "Nadie contestó",
+}
+ESCALATION_LABELS = {
+    "none": "Ninguna",
+    "requested_human": "Pidió una persona",
+    "disputes_debt": "Disputa la deuda",
+    "vulnerability": "Situación de vulnerabilidad",
+    "legal_action": "Menciona acciones legales",
+}
+SPEAKER_LABELS = {"agent": "Agente", "user": "Socio", "system": "Sistema"}
+QUEUE_REASON_LABELS = {
+    "invalid_input": "Datos de entrada inválidos",
+    "validation_failed": "El análisis no pasó la validación",
+}
 
 
 def step_label(step: dict[str, Any]) -> str:
@@ -50,3 +71,30 @@ def error_text(detail: Any) -> str:
 def safe_markdown(text: str) -> str:
     """Escape ``$`` so amounts are not rendered as LaTeX by ``st.markdown``."""
     return text.replace("$", "\\$")
+
+
+def short_time(iso: str) -> str:
+    """'2026-12-05T10:59:51+00:00' -> '2026-12-05 10:59'."""
+    return iso[:16].replace("T", " ")
+
+
+def analysis_payload(
+    *,
+    summary: str,
+    outcome: str,
+    amount: float | None,
+    promised_on: date | None,
+    escalation: str,
+    needs_followup: bool,
+) -> dict[str, Any]:
+    """The reviewer's form as a ``CallAnalysis`` JSON body. Amount and date are sent
+    only for a promise to pay, so switching the outcome does not leave stale values."""
+    promise = outcome == "promise_to_pay"
+    return {
+        "summary": summary.strip(),
+        "outcome": outcome,
+        "promised_amount_usd": f"{amount:.2f}" if promise and amount is not None else None,
+        "promised_on": promised_on.isoformat() if promise and promised_on else None,
+        "escalation_reason": escalation,
+        "needs_human_followup": needs_followup,
+    }

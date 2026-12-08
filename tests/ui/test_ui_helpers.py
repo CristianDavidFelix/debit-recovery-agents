@@ -1,6 +1,14 @@
 """Tests of the UI's SSE parser and display helpers."""
 
-from debit_recovery.ui.format import error_text, safe_markdown, step_label
+from datetime import date
+
+from debit_recovery.ui.format import (
+    analysis_payload,
+    error_text,
+    safe_markdown,
+    short_time,
+    step_label,
+)
 from debit_recovery.ui.sse import SseEvent, parse_sse
 
 
@@ -42,3 +50,22 @@ def test_error_text_reads_fastapi_validation_errors() -> None:
 
 def test_dollar_signs_are_not_latex() -> None:
     assert safe_markdown("de $20 a $30") == "de \\$20 a \\$30"
+
+
+def test_short_time() -> None:
+    assert short_time("2026-12-05T10:59:51+00:00") == "2026-12-05 10:59"
+
+
+def test_analysis_payload_sends_amount_and_date_only_for_a_promise() -> None:
+    common = {"summary": " Resumen. ", "escalation": "none", "needs_followup": False}
+    promise = analysis_payload(
+        outcome="promise_to_pay", amount=85.0, promised_on=date(2026, 12, 2), **common
+    )
+    refused = analysis_payload(
+        outcome="refused", amount=85.0, promised_on=date(2026, 12, 2), **common
+    )
+
+    assert promise["promised_amount_usd"] == "85.00"
+    assert promise["promised_on"] == "2026-12-02"
+    assert promise["summary"] == "Resumen."
+    assert (refused["promised_amount_usd"], refused["promised_on"]) == (None, None)

@@ -34,5 +34,9 @@ with st.sidebar:
         st.caption(f":material/error: API no disponible en {get_settings().api_url}")
     st.caption("Datos 100 % sintéticos: cooperativas y socios ficticios.")
 
-pages = [st.Page("pages/chat.py", title="Asistente", icon=":material/chat:", default=True)]
+pages = [
+    st.Page("views/chat.py", title="Asistente", icon=":material/chat:", default=True),
+    st.Page("views/approvals.py", title="Aprobaciones", icon=":material/gavel:"),
+    st.Page("views/call_reviews.py", title="Revisión post-llamada", icon=":material/call:"),
+]
 st.navigation(pages).run()
