@@ -87,6 +87,20 @@ Voice platform or n8n integration, the signature format, and a signed test sende
 (`scripts/send_call.py`) are described in
 [docs/voice-integration.md](docs/voice-integration.md).
 
+## Web UI (Streamlit)
+
+The UI is one more client of the HTTP API, so start the API first:
+
+```powershell
+uv run uvicorn debit_recovery.api:create_app --factory            # terminal 1
+uv run streamlit run src/debit_recovery/ui/app.py                  # terminal 2: http://localhost:8501
+```
+
+Chat with the assistant and watch each agent step as it streams in. When the
+assistant proposes an action, an approval card appears and the chat waits until a
+reviewer approves or rejects it. The UI reads `API_URL` and sends `API_AUTH_KEY`
+from `.env`.
+
 ## Post-call analysis
 
 After each collection call, an LLM extracts the outcome, promised amount and date, and
