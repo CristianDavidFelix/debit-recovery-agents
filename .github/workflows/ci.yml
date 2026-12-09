@@ -68,3 +68,28 @@ jobs:
 
       - name: Scan full git history
         run: gitleaks git --redact --verbose .
+
+  docker:
+    name: Docker images build and start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the API and UI images
+        run: |
+          docker build --target api -t debit-recovery-api .
+          docker build --target ui -t debit-recovery-ui .
+
+      # Start the API in demo mode and wait for the image's own health check: proves
+      # the data is prepared on first start and the app runs as the non-root user.
+      - name: Start the API and wait until healthy
+        run: |
+          docker run -d --name api -e DEMO_MODE=true -p 127.0.0.1:8000:8000 debit-recovery-api
+          for _ in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' api)
+            [ "$status" = healthy ] && break
+            sleep 3
+          done
+          docker logs api
+          [ "$status" = healthy ]
+          curl -sSf http://127.0.0.1:8000/health

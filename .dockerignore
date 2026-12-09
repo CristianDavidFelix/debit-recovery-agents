@@ -1,0 +1,24 @@
+# Only what the images need goes into the build context.
+# Secrets: never in an image (compose passes .env at run time).
+.env
+.env.*
+_private/
+
+# Local environments, caches and generated data
+.venv/
+.git/
+**/__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+data/*.db
+data/*.db-*
+data/chroma/
+data/eval_runs/
+
+# Not used by the images
+tests/
+docs/
+.github/

@@ -1,0 +1,47 @@
+# Starts the API and the UI:  docker compose up --build
+# then open http://127.0.0.1:8501 (UI) or http://127.0.0.1:8000/docs (API).
+#
+# Configuration: .env.example gives the defaults (demo mode, no API key); a .env file,
+# if present, overrides them at run time (it is never copied into an image).
+name: debit-recovery
+
+x-env-files: &env-files
+  - path: .env.example
+  - path: .env
+    required: false
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    image: debit-recovery-api
+    env_file: *env-files
+    environment:
+      # Paths inside the container win over the ones in .env.
+      DATABASE_PATH: /app/var/debit_recovery.db
+      CHECKPOINT_DB_PATH: /app/var/checkpoints.db
+      CHROMA_DIR: /app/var/chroma
+    volumes:
+      - api-data:/app/var # database, conversations, policy index
+    ports:
+      - "127.0.0.1:8000:8000" # this machine only
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      target: ui
+    image: debit-recovery-ui
+    env_file: *env-files
+    environment:
+      API_URL: http://api:8000 # the API service on the compose network
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+    restart: unless-stopped
+
+volumes:
+  api-data:
