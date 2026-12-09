@@ -1,8 +1,84 @@
 # Debit Recovery Agents
 
-> Work in progress. LangGraph multi-agent system for failed-debit recovery at a fictional
-> credit union: data tools, policy RAG with citations, human-in-the-loop approvals and
-> post-call transcript analysis. All data is synthetic.
+[![CI](https://github.com/CristianDavidFelix/debit-recovery-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/CristianDavidFelix/debit-recovery-agents/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A LangGraph multi-agent assistant for the collections team of a (fictional) credit
+union, the people who follow up when a member's automatic loan debit fails. It answers
+questions about a member's situation from the database, answers policy questions with
+cited sources or says it does not know, proposes recovery actions that a person must
+approve before anything runs, and turns finished call transcripts into validated
+records. **All data is synthetic**, and the whole system runs without an API key in
+demo mode.
+
+> En español: [resumen al final](#en-español).
+
+| | |
+|---|---|
+| Agents | LangGraph 1.2: a structured-output router, tool-calling agents, a fixed RAG chain, `interrupt()` for human approval, a separate post-call pipeline |
+| Retrieval | Chroma with Gemini embeddings, a relevance threshold calibrated with evals, citations checked in code |
+| Serving | FastAPI with Server-Sent Events, API key, HMAC-signed webhook for a voice platform or n8n; Streamlit UI |
+| Quality | 332 tests (97% coverage), ruff, mypy, secret scanning, CI; evals run against Gemini |
+| Ops | Docker images (non-root), compose stack, rate limiting, per-call logging, optional LangSmith |
+| Models | Gemini by default (`gemini-3.5-flash-lite`); OpenAI through configuration; deterministic demo models |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Streamlit UI"] -->|HTTP + SSE| API["FastAPI"]
+    Voice["Voice platform / n8n"] -->|signed webhook| API
+    API --> Assistant["Assistant graph"]
+    API --> PostCall["Post-call graph"]
+    Assistant --> DB[("SQLite<br/>members, debits, calls,<br/>agreements, audit")]
+    Assistant --> Chroma[("Chroma<br/>policy index")]
+    Assistant --> CP[("SQLite<br/>checkpoints")]
+    PostCall --> DB
+    Assistant & PostCall --> LLM["Chat model<br/>Gemini / OpenAI / demo"]
+```
+
+The assistant graph, as LangGraph builds it (`scripts/ask.py --mermaid` prints it):
+
+```mermaid
+flowchart TD
+    start([start]) --> router
+    router -.->|consulta_estado| data_agent
+    router -.->|consulta_politica| policy_agent
+    router -.->|solicitar_accion| action_agent
+    router -.->|fuera_de_alcance| out_of_scope
+    data_agent -.-> data_tools["data_tools<br/>member status, failed debits, last call"]
+    data_tools --> data_agent
+    action_agent -.-> prepare_action
+    prepare_action -.->|plan allowed by policy| human_review
+    human_review -.->|approved| action_tools["action_tools<br/>schedule retry, payment agreement"]
+    action_tools --> action_agent
+    data_agent -.-> finish([end])
+    policy_agent --> finish
+    out_of_scope --> finish
+    action_agent -.-> finish
+    prepare_action -.->|blocked by policy or invalid| finish
+    human_review -.->|rejected| finish
+```
+
+The post-call graph: `prepare` (skip duplicates, mask personal data) → `extract`
+(structured output) → `validate` (checks in code) → `save`, or one retry of `extract`
+with the issues as feedback, or `queue_for_review` for a person.
+
+### Main decisions
+
+Each one has an Architecture Decision Record with the options and trade-offs:
+
+| Decision | ADR |
+|----------|-----|
+| Parameterized query tools, never text-to-SQL | [0001](docs/adr/0001-parameterized-tools-over-text-to-sql.md) |
+| A structured-output router instead of a supervisor agent | [0002](docs/adr/0002-router-over-supervisor.md) |
+| Demo mode with deterministic, rule-based models | [0003](docs/adr/0003-demo-mode-with-deterministic-models.md) |
+| Chroma, one collection per embedding model | [0004](docs/adr/0004-chroma-as-local-vector-store.md) |
+| Policy answers as a fixed retrieve-then-answer chain with checked citations | [0005](docs/adr/0005-policy-rag-as-a-fixed-chain.md) |
+| Human approval with `interrupt()`, re-validation and an append-only audit log | [0006](docs/adr/0006-human-approval-with-interrupt.md) |
+| Post-call validation, a review queue and idempotent processing | [0007](docs/adr/0007-post-call-review-queue-and-idempotency.md) |
+| API key for clients, HMAC-signed webhook | [0008](docs/adr/0008-api-authentication-and-signed-webhook.md) |
+| Relevance threshold calibrated with the policy evals | [0009](docs/adr/0009-relevance-threshold-from-evals.md) |
 
 ## Run it with Docker (demo mode, no API key)
 
@@ -245,3 +321,60 @@ policy agent. Search them directly:
 ```powershell
 uv run python scripts/ingest_policies.py --query "¿Cuántos reintentos se permiten por cuota?"
 ```
+
+## Project layout
+
+```text
+src/debit_recovery/
+  graphs/assistant/  router, agents, policy RAG chain, human review (the assistant graph)
+  postcall/          post-call graph, validation, review queue, processor
+  actions/           action plans, policy checks, execution, audit log
+  tools/             the tools the agents can call (queries and actions)
+  data/ db/          parameterized queries, schema, synthetic seed
+  rag/               policy ingestion and retrieval
+  llm/               model factory, rate limiting, retries, demo models
+  guardrails/        personal-data masking
+  api/ ui/           FastAPI app and Streamlit client
+  evals/             eval suites, runner and reports
+  bootstrap.py       composition root: wires settings, models, stores and graphs
+  service.py         conversation service shared by the CLI and the API
+scripts/             command-line entry points (seed, ingest, ask, review, evals...)
+data/                policies, transcripts and eval cases (all synthetic)
+docs/                ADRs, eval reports, voice/n8n integration
+```
+
+## Limitations
+
+- **The evals are easy.** 76 hand-written cases, all passed by Gemini: good for
+  catching regressions, not for measuring how far the system goes.
+- **Retrieval uses only the latest message.** A follow-up such as "¿y los sábados?"
+  is searched without the earlier context; rewriting the query from the conversation
+  would fix it.
+- **One client per conversation.** Two simultaneous requests on the same thread are
+  not serialized.
+- **SQLite and a local Chroma.** Right for one process and a demo; several API
+  replicas would need a server database and a shared vector store.
+- **LangSmith tracing** is wired and unit-tested, not yet checked against an account.
+
+## En español
+
+Asistente multiagente con LangGraph para el área de cobranzas de una cooperativa de
+ahorro y crédito ficticia, la que da seguimiento cuando falla el débito automático de
+la cuota de un socio. Consulta la situación del socio en la base de datos, responde
+preguntas sobre las políticas de cobranza citando la fuente (o dice que no lo sabe),
+propone acciones (reintentar un débito, crear un acuerdo de pago) que una persona debe
+aprobar antes de ejecutarse, y convierte las transcripciones de llamadas en registros
+validados, con una cola de revisión humana para lo que no pasa las validaciones.
+
+- **Todos los datos son sintéticos**: cooperativas, socios, políticas y llamadas
+  inventados (Faker, semilla 42).
+- **Funciona sin API key** en modo demo: `docker compose up --build` y abrir
+  http://127.0.0.1:8501.
+- **Con Gemini**, las evaluaciones encontraron un bug que el modo demo no podía ver y
+  sirvieron para calibrar el umbral de relevancia del RAG (ver Evaluations).
+- Las decisiones de arquitectura están en `docs/adr/`, con las alternativas y sus
+  costos.
+
+## License
+
+[MIT](LICENSE). The cooperatives, members, policies and calls are invented.
