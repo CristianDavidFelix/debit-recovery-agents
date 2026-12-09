@@ -25,16 +25,17 @@ demo mode.
 ## Architecture
 
 ```mermaid
-flowchart LR
-    UI["Streamlit UI"] -->|HTTP + SSE| API["FastAPI"]
-    Voice["Voice platform / n8n"] -->|signed webhook| API
-    API --> Assistant["Assistant graph"]
-    API --> PostCall["Post-call graph"]
-    Assistant --> DB[("SQLite<br/>members, debits, calls,<br/>agreements, audit")]
-    Assistant --> Chroma[("Chroma<br/>policy index")]
-    Assistant --> CP[("SQLite<br/>checkpoints")]
+flowchart TD
+    UI[Streamlit UI] -->|HTTP and SSE| API[FastAPI]
+    Voice[Voice platform or n8n] -->|signed webhook| API
+    API --> Assistant[Assistant graph]
+    API --> PostCall[Post-call graph]
+    Assistant --> LLM[Chat model: Gemini, OpenAI or demo]
+    PostCall --> LLM
+    Assistant --> DB[(SQLite: members, debits, calls, agreements, audit)]
     PostCall --> DB
-    Assistant & PostCall --> LLM["Chat model<br/>Gemini / OpenAI / demo"]
+    Assistant --> Chroma[(Chroma: policy index)]
+    Assistant --> CP[(SQLite: conversation checkpoints)]
 ```
 
 The assistant graph, as LangGraph builds it (`scripts/ask.py --mermaid` prints it):
