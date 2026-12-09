@@ -16,6 +16,7 @@ from langchain_core.rate_limiters import InMemoryRateLimiter
 from debit_recovery.config import Settings
 from debit_recovery.llm.demo import DemoChatModel
 from debit_recovery.llm.demo_embeddings import DemoEmbeddings
+from debit_recovery.llm.retrying_embeddings import RetryingEmbeddings
 
 REQUEST_TIMEOUT_SECONDS = 30
 MAX_RETRIES = 2  # transient errors (429, 5xx) are retried with backoff by the SDK
@@ -54,11 +55,12 @@ def get_embeddings(settings: Settings) -> Embeddings:
         return DemoEmbeddings()
     if settings.embeddings_model is None or settings.api_key is None:
         raise ValueError("EMBEDDINGS_MODEL and the provider API key are required")
-    return init_embeddings(
+    embeddings = init_embeddings(
         settings.embeddings_model,
         provider=settings.llm_provider,
         api_key=settings.api_key.get_secret_value(),
     )
+    return RetryingEmbeddings(embeddings, attempts=MAX_RETRIES + 1)
 
 
 def embeddings_signature(settings: Settings) -> str:

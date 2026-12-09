@@ -1,6 +1,7 @@
 """Tests for the model factory and the deterministic demo model."""
 
 import pytest
+from langchain_core.embeddings import Embeddings
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.rate_limiters import InMemoryRateLimiter
 from pydantic import BaseModel
@@ -11,6 +12,7 @@ from debit_recovery.graphs.assistant.state import PolicyAnswer, RouteDecision
 from debit_recovery.llm import (
     DemoChatModel,
     DemoEmbeddings,
+    RetryingEmbeddings,
     demo_rules,
     embeddings_signature,
     get_chat_model,
@@ -80,7 +82,41 @@ def test_embeddings_factory_builds_configured_provider_without_network(
 
     embeddings = get_embeddings(Settings(_env_file=None))
 
-    assert type(embeddings).__name__ == "GoogleGenerativeAIEmbeddings"
+    assert isinstance(embeddings, RetryingEmbeddings)
+    assert type(embeddings.inner).__name__ == "GoogleGenerativeAIEmbeddings"
+
+
+class _FlakyEmbeddings(Embeddings):
+    def __init__(self, failures: int) -> None:
+        self.failures = failures
+        self.calls = 0
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self.embed_query(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        self.calls += 1
+        if self.calls <= self.failures:
+            raise RuntimeError("500 INTERNAL")
+        return [1.0, 0.0]
+
+
+def test_embeddings_retry_transient_errors_with_backoff() -> None:
+    delays: list[float] = []
+    flaky = _FlakyEmbeddings(failures=2)
+
+    vector = RetryingEmbeddings(flaky, attempts=3, sleep=delays.append).embed_query("hola")
+
+    assert vector == [1.0, 0.0]
+    assert delays == [1.0, 2.0]
+
+
+def test_embeddings_give_up_after_the_last_attempt() -> None:
+    flaky = _FlakyEmbeddings(failures=5)
+
+    with pytest.raises(RuntimeError, match="500 INTERNAL"):
+        RetryingEmbeddings(flaky, attempts=3, sleep=lambda _: None).embed_query("hola")
+    assert flaky.calls == 3
 
 
 # ----------------------------------------------------------------------------- rules
