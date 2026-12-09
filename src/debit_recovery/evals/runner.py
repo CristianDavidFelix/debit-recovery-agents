@@ -193,6 +193,8 @@ def to_markdown(run: EvalRun) -> str:
                              f"→ gate {_fmt(suggested['gate_accuracy'])} |")  # fmt: skip
             else:
                 lines.append(f"| {key} | {_fmt(value)} |")
+        errors = sum(1 for case in suite.cases if case.get("error"))
+        lines.append(f"| cases lost to errors (counted as wrong) | {errors} |")
         lines.append(
             f"| requests · tokens in/out · time | {suite.usage.requests} · "
             f"{suite.usage.input_tokens:,} / {suite.usage.output_tokens:,} · "

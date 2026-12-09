@@ -91,6 +91,7 @@ def test_demo_run_covers_every_suite_and_writes_both_reports(
         assert all(case["error"] is None for case in suite.cases)
     markdown = to_markdown(run)
     assert "NOT a quality measure" in markdown
+    assert "| cases lost to errors (counted as wrong) | 0 |" in markdown
 
     json_path, md_path = write_report(run, tmp_path)
     assert json_path.exists()
