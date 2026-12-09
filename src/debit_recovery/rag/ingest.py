@@ -83,6 +83,15 @@ def _pieces(document: Document) -> list[tuple[Document, str]]:
     ]
 
 
+def policy_index_exists(chroma_dir: Path, signature: str) -> bool:
+    """Whether the collection for this embedding model has been built."""
+    if not chroma_dir.exists():
+        return False
+    return collection_name(signature) in {
+        c.name for c in chroma_client(chroma_dir).list_collections()
+    }
+
+
 def build_policy_index(
     policies_dir: Path, chroma_dir: Path, embeddings: Embeddings, signature: str
 ) -> int:

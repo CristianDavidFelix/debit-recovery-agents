@@ -16,13 +16,34 @@ from langgraph.graph.state import CompiledStateGraph
 
 from debit_recovery.config import Settings
 from debit_recovery.context import AppContext
+from debit_recovery.db.seed import seed_database
 from debit_recovery.graphs.assistant import build_assistant_graph
 from debit_recovery.graphs.assistant.state import AssistantState
 from debit_recovery.llm import embeddings_signature, get_chat_model, get_embeddings
 from debit_recovery.postcall.graph import build_postcall_graph
 from debit_recovery.postcall.processor import PostCallProcessor
-from debit_recovery.rag import PolicyRetriever
+from debit_recovery.rag import PolicyRetriever, build_policy_index, policy_index_exists
 from debit_recovery.service import AssistantService
+
+
+def prepare_data(settings: Settings) -> list[str]:
+    """Create what a fresh install lacks: the synthetic database and the policy index.
+
+    Existing data is never touched, so it is safe on every start (the Docker image
+    runs it before the API). Returns what was done, for the log.
+    """
+    done: list[str] = []
+    if not settings.database_path.exists():
+        settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+        seed_database(settings.database_path)
+        done.append(f"seeded {settings.database_path}")
+    signature = embeddings_signature(settings)
+    if not policy_index_exists(settings.chroma_dir, signature):
+        chunks = build_policy_index(
+            settings.policies_dir, settings.chroma_dir, get_embeddings(settings), signature
+        )
+        done.append(f"indexed {chunks} policy chunks ({signature})")
+    return done
 
 
 def open_policy_retriever(settings: Settings) -> PolicyRetriever:
