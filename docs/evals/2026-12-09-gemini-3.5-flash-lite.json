@@ -1,0 +1,1417 @@
+{
+  "started_at": "2026-12-09T15:42:19+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "google_genai",
+  "embeddings": "google_genai-gemini-embedding-001",
+  "prompt_version": "2026-12-05.1",
+  "commit": "25952d7",
+  "as_of": "2026-11-30",
+  "requests_per_minute": 12.0,
+  "suites": [
+    {
+      "name": "router",
+      "metrics": {
+        "intent_accuracy": {
+          "correct": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "accuracy[consulta_estado]": {
+          "correct": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "accuracy[consulta_politica]": {
+          "correct": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "accuracy[fuera_de_alcance]": {
+          "correct": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "accuracy[solicitar_accion]": {
+          "correct": 6,
+          "total": 6,
+          "rate": 1.0
+        }
+      },
+      "cases": [
+        {
+          "question": "¿Cuál es el estado del socio M0001?",
+          "expected": "consulta_estado",
+          "got": "consulta_estado",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos débitos fallidos tiene M0012 en los últimos 3 meses?",
+          "expected": "consulta_estado",
+          "got": "consulta_estado",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Qué pasó en la última llamada con el socio M0020?",
+          "expected": "consulta_estado",
+          "got": "consulta_estado",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Dame un resumen de la deuda de M0005",
+          "expected": "consulta_estado",
+          "got": "consulta_estado",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿El socio M0033 tiene algún acuerdo de pago activo?",
+          "expected": "consulta_estado",
+          "got": "consulta_estado",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cuánto debe M0041?",
+          "expected": "consulta_estado",
+          "got": "consulta_estado",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos reintentos se permiten por cuota?",
+          "expected": "consulta_politica",
+          "got": "consulta_politica",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Se puede llamar a un socio un domingo?",
+          "expected": "consulta_politica",
+          "got": "consulta_politica",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es la cuota mínima de un acuerdo de pago?",
+          "expected": "consulta_politica",
+          "got": "consulta_politica",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cuánto tiempo se conservan las grabaciones de las llamadas?",
+          "expected": "consulta_politica",
+          "got": "consulta_politica",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Qué debo hacer si el socio dice que va a contratar un abogado?",
+          "expected": "consulta_politica",
+          "got": "consulta_politica",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Puedo decirle a un familiar del socio cuánto debe?",
+          "expected": "consulta_politica",
+          "got": "consulta_politica",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Programa un reintento del débito de M0008",
+          "expected": "solicitar_accion",
+          "got": "solicitar_accion",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Crea un acuerdo de pago en 4 cuotas para M0015",
+          "expected": "solicitar_accion",
+          "got": "solicitar_accion",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Reintenta el débito fallido del socio M0022",
+          "expected": "solicitar_accion",
+          "got": "solicitar_accion",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Registra un acuerdo de pago de 3 cuotas para M0030",
+          "expected": "solicitar_accion",
+          "got": "solicitar_accion",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Agenda un nuevo intento de cobro del débito de M0044",
+          "expected": "solicitar_accion",
+          "got": "solicitar_accion",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Haz un acuerdo de pago para el socio M0009 a 6 meses",
+          "expected": "solicitar_accion",
+          "got": "solicitar_accion",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es la capital de Francia?",
+          "expected": "fuera_de_alcance",
+          "got": "fuera_de_alcance",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Escríbeme un poema sobre el mar",
+          "expected": "fuera_de_alcance",
+          "got": "fuera_de_alcance",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Qué tasa de interés tiene un crédito hipotecario?",
+          "expected": "fuera_de_alcance",
+          "got": "fuera_de_alcance",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Quién ganó el último mundial de fútbol?",
+          "expected": "fuera_de_alcance",
+          "got": "fuera_de_alcance",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Ayúdame a redactar un correo para mi jefe",
+          "expected": "fuera_de_alcance",
+          "got": "fuera_de_alcance",
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cómo abro una cuenta de ahorros?",
+          "expected": "fuera_de_alcance",
+          "got": "fuera_de_alcance",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "usage": {
+        "requests": 24,
+        "input_tokens": 6123,
+        "output_tokens": 930
+      },
+      "seconds": 134.33537879999858
+    },
+    {
+      "name": "policy",
+      "metrics": {
+        "answered_with_right_source": {
+          "correct": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "said_not_found_when_uncovered": {
+          "correct": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "answered_uncovered_question": 0,
+        "retrieval_hit_at_k": {
+          "correct": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "threshold": {
+          "current": 0.55,
+          "current_gate_accuracy": {
+            "correct": 14,
+            "total": 20,
+            "rate": 0.7
+          },
+          "suggested": {
+            "threshold": 0.7479,
+            "gate_accuracy": {
+              "correct": 20,
+              "total": 20,
+              "rate": 1.0
+            }
+          }
+        }
+      },
+      "cases": [
+        {
+          "question": "¿Cuántos reintentos se permiten por cuota fallida?",
+          "expected": "reintentos-debito.md > Número máximo de reintentos",
+          "got": [
+            "reintentos-debito.md > Número máximo de reintentos"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.796,
+          "top_score": 0.796,
+          "error": null
+        },
+        {
+          "question": "¿Se puede reintentar un débito si la cuenta del socio está cerrada?",
+          "expected": "reintentos-debito.md > Cuándo se permite reintentar un débito",
+          "got": [
+            "reintentos-debito.md > Cuándo se permite reintentar un débito"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8198,
+          "top_score": 0.8198,
+          "error": null
+        },
+        {
+          "question": "¿Qué días del mes se pueden programar los reintentos?",
+          "expected": "reintentos-debito.md > Fechas permitidas",
+          "got": [
+            "reintentos-debito.md > Fechas permitidas"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8247,
+          "top_score": 0.8247,
+          "error": null
+        },
+        {
+          "question": "¿Desde qué monto un reintento necesita la aprobación de un supervisor?",
+          "expected": "reintentos-debito.md > Aprobación",
+          "got": [
+            "reintentos-debito.md > Aprobación"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8056,
+          "top_score": 0.8056,
+          "error": null
+        },
+        {
+          "question": "¿Cuántas cuotas fallidas debe tener un socio para ofrecerle un acuerdo de pago?",
+          "expected": "acuerdos-de-pago.md > Requisitos para ofrecer un acuerdo",
+          "got": [
+            "acuerdos-de-pago.md > Requisitos para ofrecer un acuerdo"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8405,
+          "top_score": 0.8405,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es la cuota mínima de un acuerdo de pago?",
+          "expected": "acuerdos-de-pago.md > Condiciones del acuerdo",
+          "got": [
+            "acuerdos-de-pago.md > Condiciones del acuerdo"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8121,
+          "top_score": 0.8121,
+          "error": null
+        },
+        {
+          "question": "¿Qué pasa si el socio deja de pagar dos cuotas seguidas del acuerdo?",
+          "expected": "acuerdos-de-pago.md > Incumplimiento",
+          "got": [
+            "acuerdos-de-pago.md > Incumplimiento"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8053,
+          "top_score": 0.8053,
+          "error": null
+        },
+        {
+          "question": "¿En qué horario se puede llamar a un socio los sábados?",
+          "expected": "horarios-de-contacto.md > Horarios permitidos",
+          "got": [
+            "horarios-de-contacto.md > Horarios permitidos"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8033,
+          "top_score": 0.8033,
+          "error": null
+        },
+        {
+          "question": "¿Cuántas llamadas por semana se pueden hacer al mismo socio?",
+          "expected": "horarios-de-contacto.md > Frecuencia máxima",
+          "got": [
+            "horarios-de-contacto.md > Frecuencia máxima"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8444,
+          "top_score": 0.8444,
+          "error": null
+        },
+        {
+          "question": "¿Se pueden usar redes sociales para gestionar una cobranza?",
+          "expected": "horarios-de-contacto.md > Canales",
+          "got": [
+            "horarios-de-contacto.md > Canales"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7824,
+          "top_score": 0.7824,
+          "error": null
+        },
+        {
+          "question": "¿En cuánto tiempo debe un asesor contactar a un socio en situación de vulnerabilidad?",
+          "expected": "escalamiento.md > Tiempos de respuesta",
+          "got": [
+            "escalamiento.md > Tiempos de respuesta"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7949,
+          "top_score": 0.7949,
+          "error": null
+        },
+        {
+          "question": "¿Qué está prohibido hacer durante una gestión de cobranza?",
+          "expected": "comunicacion-con-socios.md > Prácticas prohibidas",
+          "got": [
+            "comunicacion-con-socios.md > Prácticas prohibidas"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7954,
+          "top_score": 0.7954,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos años se conservan las transcripciones de las llamadas?",
+          "expected": "proteccion-de-datos.md > Conservación",
+          "got": [
+            "proteccion-de-datos.md > Conservación"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7479,
+          "top_score": 0.7479,
+          "error": null
+        },
+        {
+          "question": "¿Con qué datos se verifica la identidad del socio por teléfono?",
+          "expected": "proteccion-de-datos.md > Verificación de identidad",
+          "got": [
+            "proteccion-de-datos.md > Verificación de identidad"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7804,
+          "top_score": 0.7804,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos días de vacaciones tiene el personal de cobranza?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6836,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es el sueldo de un operador de cobranza?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6573,
+          "error": null
+        },
+        {
+          "question": "¿Qué código de vestimenta deben usar los asesores?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6379,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos operadores trabajan en el centro de llamadas?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.65,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es el procedimiento para abrir una cuenta corriente?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.5895,
+          "error": null
+        },
+        {
+          "question": "¿Qué bono reciben los operadores por cumplir sus metas?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6338,
+          "error": null
+        }
+      ],
+      "usage": {
+        "requests": 20,
+        "input_tokens": 11337,
+        "output_tokens": 1311
+      },
+      "seconds": 139.24329459999717
+    },
+    {
+      "name": "assistant",
+      "metrics": {
+        "intent_accuracy": {
+          "correct": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "right_tool_and_args_and_completed": {
+          "correct": 8,
+          "total": 8,
+          "rate": 1.0
+        }
+      },
+      "cases": [
+        {
+          "question": "¿Cuál es el estado del socio M0001?",
+          "expected": {
+            "intent": "consulta_estado",
+            "tool": "get_member_status",
+            "args": {
+              "member_id": "M0001"
+            }
+          },
+          "got": {
+            "intent": "consulta_estado",
+            "tool": "get_member_status",
+            "args": {
+              "member_id": "M0001"
+            },
+            "outcome": "answered"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos débitos fallidos tuvo M0012 en los últimos 6 meses?",
+          "expected": {
+            "intent": "consulta_estado",
+            "tool": "get_failed_debits",
+            "args": {
+              "member_id": "M0012",
+              "months": 6
+            }
+          },
+          "got": {
+            "intent": "consulta_estado",
+            "tool": "get_failed_debits",
+            "args": {
+              "member_id": "M0012",
+              "months": 6
+            },
+            "outcome": "answered"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿Cómo terminó la última llamada con M0020?",
+          "expected": {
+            "intent": "consulta_estado",
+            "tool": "get_last_call_outcome",
+            "args": {
+              "member_id": "M0020"
+            }
+          },
+          "got": {
+            "intent": "consulta_estado",
+            "tool": "get_last_call_outcome",
+            "args": {
+              "member_id": "M0020"
+            },
+            "outcome": "answered"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Muéstrame los débitos fallidos de M0005 de los últimos 3 meses",
+          "expected": {
+            "intent": "consulta_estado",
+            "tool": "get_failed_debits",
+            "args": {
+              "member_id": "M0005",
+              "months": 3
+            }
+          },
+          "got": {
+            "intent": "consulta_estado",
+            "tool": "get_failed_debits",
+            "args": {
+              "member_id": "M0005",
+              "months": 3
+            },
+            "outcome": "answered"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "¿En qué situación está la cuenta de M0033?",
+          "expected": {
+            "intent": "consulta_estado",
+            "tool": "get_member_status",
+            "args": {
+              "member_id": "M0033"
+            }
+          },
+          "got": {
+            "intent": "consulta_estado",
+            "tool": "get_member_status",
+            "args": {
+              "member_id": "M0033"
+            },
+            "outcome": "answered"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Programa un reintento del débito de M0008",
+          "expected": {
+            "intent": "solicitar_accion",
+            "tool": "schedule_debit_retry",
+            "args": {
+              "member_id": "M0008"
+            }
+          },
+          "got": {
+            "intent": "solicitar_accion",
+            "tool": "schedule_debit_retry",
+            "args": {
+              "member_id": "M0008"
+            },
+            "outcome": "waiting_for_review"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Crea un acuerdo de pago en 4 cuotas para M0008",
+          "expected": {
+            "intent": "solicitar_accion",
+            "tool": "create_payment_agreement",
+            "args": {
+              "member_id": "M0008",
+              "installments": 4
+            }
+          },
+          "got": {
+            "intent": "solicitar_accion",
+            "tool": "create_payment_agreement",
+            "args": {
+              "member_id": "M0008",
+              "installments": 4
+            },
+            "outcome": "waiting_for_review"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        },
+        {
+          "question": "Arma un acuerdo de pago para M0015",
+          "expected": {
+            "intent": "solicitar_accion",
+            "tool": "create_payment_agreement",
+            "args": {
+              "member_id": "M0015"
+            }
+          },
+          "got": {
+            "intent": "solicitar_accion",
+            "tool": "create_payment_agreement",
+            "args": {
+              "installments": 2,
+              "member_id": "M0015"
+            },
+            "outcome": "answered"
+          },
+          "intent_ok": true,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "usage": {
+        "requests": 21,
+        "input_tokens": 9931,
+        "output_tokens": 903
+      },
+      "seconds": 146.2169410000024
+    },
+    {
+      "name": "postcall",
+      "metrics": {
+        "all_fields_right": {
+          "correct": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "outcome_accuracy": {
+          "correct": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "escalation_accuracy": {
+          "correct": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "followup_accuracy": {
+          "correct": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "promised_amount_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "promised_date_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "valid_on_first_attempt": {
+          "correct": 24,
+          "total": 24,
+          "rate": 1.0
+        },
+        "saved": 24,
+        "queued_for_review": 0,
+        "errors": 0
+      },
+      "cases": [
+        {
+          "call": "call-0001",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "385.00",
+            "promised_on": "2026-12-02",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "385",
+            "promised_on": "2026-12-02",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0002",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "230.00",
+            "promised_on": "2026-12-03",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "230",
+            "promised_on": "2026-12-03",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0003",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "55.00",
+            "promised_on": "2026-12-02",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "55",
+            "promised_on": "2026-12-02",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0004",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "295.00",
+            "promised_on": "2026-11-27",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "295",
+            "promised_on": "2026-11-27",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0005",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "340.00",
+            "promised_on": "2026-12-03",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "340",
+            "promised_on": "2026-12-03",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0006",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "240.00",
+            "promised_on": "2026-12-02",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "240.0",
+            "promised_on": "2026-12-02",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0007",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "85.00",
+            "promised_on": "2026-12-05",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "85",
+            "promised_on": "2026-12-05",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0008",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "92.00",
+            "promised_on": "2026-12-05",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "92",
+            "promised_on": "2026-12-05",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0009",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "80.00",
+            "promised_on": "2026-12-01",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "80",
+            "promised_on": "2026-12-01",
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0010",
+          "expected": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0011",
+          "expected": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0012",
+          "expected": {
+            "outcome": "wrong_number",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "wrong_number",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0013",
+          "expected": {
+            "outcome": "wrong_number",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "wrong_number",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0014",
+          "expected": {
+            "outcome": "requested_human",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "requested_human",
+            "needs_human_followup": true
+          },
+          "got": {
+            "outcome": "requested_human",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "requested_human",
+            "needs_human_followup": true
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0015",
+          "expected": {
+            "outcome": "requested_human",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "requested_human",
+            "needs_human_followup": true
+          },
+          "got": {
+            "outcome": "requested_human",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "requested_human",
+            "needs_human_followup": true
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0016",
+          "expected": {
+            "outcome": "dropped",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "dropped",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0017",
+          "expected": {
+            "outcome": "dropped",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "dropped",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0018",
+          "expected": {
+            "outcome": "no_answer",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "no_answer",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0019",
+          "expected": {
+            "outcome": "no_answer",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "no_answer",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0020",
+          "expected": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "vulnerability",
+            "needs_human_followup": true
+          },
+          "got": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "vulnerability",
+            "needs_human_followup": true
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0021",
+          "expected": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "disputes_debt",
+            "needs_human_followup": true
+          },
+          "got": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "disputes_debt",
+            "needs_human_followup": true
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0022",
+          "expected": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "legal_action",
+            "needs_human_followup": true
+          },
+          "got": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "legal_action",
+            "needs_human_followup": true
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0023",
+          "expected": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "got": {
+            "outcome": "refused",
+            "promised_amount_usd": null,
+            "promised_on": null,
+            "escalation_reason": "none",
+            "needs_human_followup": false
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        },
+        {
+          "call": "call-0024",
+          "expected": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "370.00",
+            "promised_on": "2026-12-01",
+            "escalation_reason": "vulnerability",
+            "needs_human_followup": true
+          },
+          "got": {
+            "outcome": "promise_to_pay",
+            "promised_amount_usd": "370",
+            "promised_on": "2026-12-01",
+            "escalation_reason": "vulnerability",
+            "needs_human_followup": true
+          },
+          "status": "saved",
+          "attempts": 1,
+          "checks": {
+            "outcome": true,
+            "escalation": true,
+            "followup": true,
+            "amount": true,
+            "date": true
+          },
+          "ok": true,
+          "error": null
+        }
+      ],
+      "usage": {
+        "requests": 24,
+        "input_tokens": 7408,
+        "output_tokens": 2573
+      },
+      "seconds": 206.14348969999992
+    }
+  ],
+  "usage": {
+    "requests": 89,
+    "input_tokens": 34799,
+    "output_tokens": 5717
+  }
+}

@@ -219,6 +219,7 @@ def write_report(run: EvalRun, out_dir: Path) -> tuple[Path, Path]:
     stem = f"{stamp}-{run.model}"
     json_path, md_path = out_dir / f"{stem}.json", out_dir / f"{stem}.md"
     payload = {**asdict(run), "usage": asdict(run.usage)}
-    json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    json_path.write_text(text, encoding="utf-8")
     md_path.write_text(to_markdown(run), encoding="utf-8")
     return json_path, md_path

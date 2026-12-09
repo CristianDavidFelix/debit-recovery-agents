@@ -16,7 +16,8 @@ from debit_recovery.rag.ingest import chroma_client, collection_name
 # Starting thresholds, to be calibrated with the eval suite (Phase 8). Demo vectors
 # only measure shared words, so unrelated text scores near 0; real embedding models
 # give unrelated text of the same language a fairly high baseline similarity.
-DEFAULT_MIN_RELEVANCE = {"demo": 0.15, "real": 0.55}
+# "real" calibrated for gemini-embedding-001 with the policy eval suite (ADR 0009).
+DEFAULT_MIN_RELEVANCE = {"demo": 0.15, "real": 0.70}
 
 
 @dataclass(frozen=True)

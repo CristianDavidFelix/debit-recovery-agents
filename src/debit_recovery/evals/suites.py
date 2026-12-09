@@ -3,6 +3,7 @@ and returns (metrics, per-case rows). A failing case (provider error, timeout) i
 recorded with its error and counted as wrong; the suite goes on."""
 
 from collections.abc import Callable
+from itertools import pairwise
 from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -64,7 +65,12 @@ def sweep_threshold(
     Indicative only: it is fitted on the same few cases it is measured on.
     """
     observed = sorted({s for s in answerable_scores if s is not None} | set(unanswerable_top))
-    candidates = [*observed, (observed[-1] + 0.01) if observed else 1.0]
+    if not observed:
+        return {"threshold": None, "gate_accuracy": ratio(0, len(answerable_scores))}
+    # Midpoints between neighbouring scores: a threshold in the middle of a gap keeps
+    # a margin on both sides, instead of sitting exactly on one case's score.
+    middles = [(low + high) / 2 for low, high in pairwise(observed)]
+    candidates = [observed[0] - 0.01, *middles, observed[-1] + 0.01]
 
     def correct(t: float) -> int:
         ok_answerable = sum(1 for s in answerable_scores if s is not None and s >= t)

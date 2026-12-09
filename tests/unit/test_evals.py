@@ -27,7 +27,7 @@ def test_ratio_handles_an_empty_suite() -> None:
 def test_sweep_finds_a_threshold_that_separates_the_cases() -> None:
     result = sweep_threshold(answerable_scores=[0.6, 0.7, 0.8], unanswerable_top=[0.2, 0.3])
 
-    assert 0.3 < result["threshold"] <= 0.6
+    assert result["threshold"] == 0.45  # the middle of the gap, not the edge of a case
     assert result["gate_accuracy"] == ratio(5, 5)
 
 
@@ -36,6 +36,13 @@ def test_sweep_counts_a_missed_section_as_wrong_at_any_threshold() -> None:
     result = sweep_threshold(answerable_scores=[None, 0.7], unanswerable_top=[0.2])
 
     assert result["gate_accuracy"] == ratio(2, 3)
+
+
+def test_sweep_without_any_scores_suggests_nothing() -> None:
+    assert sweep_threshold(answerable_scores=[None], unanswerable_top=[]) == {
+        "threshold": None,
+        "gate_accuracy": ratio(0, 1),
+    }
 
 
 # ----------------------------------------------------------------------------- usage
