@@ -13,6 +13,11 @@ demo mode.
 
 > En español: [resumen al final](#en-español).
 
+![A policy question answered with its source, then a debit retry proposed by the agent, approved by a person and executed](docs/images/demo.gif)
+
+*The Streamlit UI with `gemini-3.5-flash-lite`, on synthetic data: a policy answer with
+its source, then an action that waits for a person's approval before it runs.*
+
 | | |
 |---|---|
 | Agents | LangGraph 1.2: a structured-output router, tool-calling agents, a fixed RAG chain, `interrupt()` for human approval, a separate post-call pipeline |
@@ -80,6 +85,12 @@ Each one has an Architecture Decision Record with the options and trade-offs:
 | Post-call validation, a review queue and idempotent processing | [0007](docs/adr/0007-post-call-review-queue-and-idempotency.md) |
 | API key for clients, HMAC-signed webhook | [0008](docs/adr/0008-api-authentication-and-signed-webhook.md) |
 | Relevance threshold calibrated with the policy evals | [0009](docs/adr/0009-relevance-threshold-from-evals.md) |
+
+## Screenshots
+
+| Policy answer with its source | Action waiting for approval | Approved and executed |
+|---|---|---|
+| ![Answer to "¿Se puede llamar a un socio un domingo?" with the agent steps and the cited policy section](docs/images/policy-answer.png) | ![Approval card for a debit retry: the plan, reviewer, role and approve/reject buttons](docs/images/approval-card.png) | ![The conversation after approval: the retry is scheduled and attributed to the reviewer](docs/images/action-approved.png) |
 
 ## Run it with Docker (demo mode, no API key)
 
