@@ -271,7 +271,7 @@ for these cases.
 
 ### Results with Gemini (2026-12-09)
 
-`gemini-3.5-flash-lite` with `gemini-embedding-001`, commit `25952d7`
+`gemini-3.5-flash-lite` with `gemini-embedding-001`, commit `4fd3b2c`
 ([full report](docs/evals/2026-12-09-gemini-3.5-flash-lite.md)):
 
 | Suite | Result |

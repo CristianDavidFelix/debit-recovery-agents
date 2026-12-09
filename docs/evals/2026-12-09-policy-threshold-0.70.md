@@ -2,7 +2,7 @@
 
 - Model: `gemini-3.5-flash-lite` (google_genai)
 - Embeddings: `google_genai-gemini-embedding-001`
-- Prompts: `2026-12-05.1` · commit `e418045` · data as of 2026-11-30
+- Prompts: `2026-12-05.1` · commit `0fcfe04` · data as of 2026-11-30
 - Requests: 14 · tokens in/out: 6,645 / 1,098
 
 ## policy
