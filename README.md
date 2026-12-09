@@ -4,6 +4,26 @@
 > credit union: data tools, policy RAG with citations, human-in-the-loop approvals and
 > post-call transcript analysis. All data is synthetic.
 
+## Run it with Docker (demo mode, no API key)
+
+```powershell
+docker compose up --build
+```
+
+Then open the UI at http://127.0.0.1:8501 or the API docs at http://127.0.0.1:8000/docs.
+On first start the API creates the synthetic database and the policy index in the
+`api-data` volume; later starts reuse them (`docker compose down -v` deletes them).
+
+- One `Dockerfile`, two images: `api` (FastAPI, without Streamlit or dev tools) and
+  `ui` (Streamlit, which calls the API on the compose network). Both run as a non-root
+  user, and ports are published on 127.0.0.1 only.
+- Settings come from `.env.example` (demo mode), overridden by your `.env` if it
+  exists, so a key set there switches the containers to the real model. `.env` is
+  read at run time and never copied into an image (`.dockerignore`).
+- The API image is about 1 GB, mostly the Chroma vector store and what it pulls in
+  (`onnxruntime`, its Rust bindings, a Kubernetes client); a smaller image would mean
+  a different vector store, not worth it for a local demo.
+
 ## Development setup (Windows / PowerShell)
 
 ```powershell
@@ -11,6 +31,7 @@ uv sync                                  # create .venv and install locked depen
 uv run pre-commit install                # run ruff + secret scan on every commit
 uv run python scripts/seed_db.py         # build the synthetic SQLite database
 uv run python scripts/ingest_policies.py # index the policy documents in Chroma
+# (or both at once, only if missing: uv run python scripts/prepare_data.py)
 uv run pytest                            # tests + coverage
 ```
 
