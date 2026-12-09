@@ -1,0 +1,290 @@
+{
+  "started_at": "2026-12-09T15:57:30+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "google_genai",
+  "embeddings": "google_genai-gemini-embedding-001",
+  "prompt_version": "2026-12-05.1",
+  "commit": "e418045",
+  "as_of": "2026-11-30",
+  "requests_per_minute": 12.0,
+  "suites": [
+    {
+      "name": "policy",
+      "metrics": {
+        "answered_with_right_source": {
+          "correct": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "said_not_found_when_uncovered": {
+          "correct": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "answered_uncovered_question": 0,
+        "retrieval_hit_at_k": {
+          "correct": 14,
+          "total": 14,
+          "rate": 1.0
+        },
+        "threshold": {
+          "current": 0.7,
+          "current_gate_accuracy": {
+            "correct": 20,
+            "total": 20,
+            "rate": 1.0
+          },
+          "suggested": {
+            "threshold": 0.7157,
+            "gate_accuracy": {
+              "correct": 20,
+              "total": 20,
+              "rate": 1.0
+            }
+          }
+        }
+      },
+      "cases": [
+        {
+          "question": "¿Cuántos reintentos se permiten por cuota fallida?",
+          "expected": "reintentos-debito.md > Número máximo de reintentos",
+          "got": [
+            "reintentos-debito.md > Número máximo de reintentos"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.796,
+          "top_score": 0.796,
+          "error": null
+        },
+        {
+          "question": "¿Se puede reintentar un débito si la cuenta del socio está cerrada?",
+          "expected": "reintentos-debito.md > Cuándo se permite reintentar un débito",
+          "got": [
+            "reintentos-debito.md > Cuándo se permite reintentar un débito"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8198,
+          "top_score": 0.8198,
+          "error": null
+        },
+        {
+          "question": "¿Qué días del mes se pueden programar los reintentos?",
+          "expected": "reintentos-debito.md > Fechas permitidas",
+          "got": [
+            "reintentos-debito.md > Fechas permitidas"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8247,
+          "top_score": 0.8247,
+          "error": null
+        },
+        {
+          "question": "¿Desde qué monto un reintento necesita la aprobación de un supervisor?",
+          "expected": "reintentos-debito.md > Aprobación",
+          "got": [
+            "reintentos-debito.md > Aprobación"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8056,
+          "top_score": 0.8056,
+          "error": null
+        },
+        {
+          "question": "¿Cuántas cuotas fallidas debe tener un socio para ofrecerle un acuerdo de pago?",
+          "expected": "acuerdos-de-pago.md > Requisitos para ofrecer un acuerdo",
+          "got": [
+            "acuerdos-de-pago.md > Requisitos para ofrecer un acuerdo"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8405,
+          "top_score": 0.8405,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es la cuota mínima de un acuerdo de pago?",
+          "expected": "acuerdos-de-pago.md > Condiciones del acuerdo",
+          "got": [
+            "acuerdos-de-pago.md > Condiciones del acuerdo"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8121,
+          "top_score": 0.8121,
+          "error": null
+        },
+        {
+          "question": "¿Qué pasa si el socio deja de pagar dos cuotas seguidas del acuerdo?",
+          "expected": "acuerdos-de-pago.md > Incumplimiento",
+          "got": [
+            "acuerdos-de-pago.md > Incumplimiento"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8053,
+          "top_score": 0.8053,
+          "error": null
+        },
+        {
+          "question": "¿En qué horario se puede llamar a un socio los sábados?",
+          "expected": "horarios-de-contacto.md > Horarios permitidos",
+          "got": [
+            "horarios-de-contacto.md > Horarios permitidos"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8033,
+          "top_score": 0.8033,
+          "error": null
+        },
+        {
+          "question": "¿Cuántas llamadas por semana se pueden hacer al mismo socio?",
+          "expected": "horarios-de-contacto.md > Frecuencia máxima",
+          "got": [
+            "horarios-de-contacto.md > Frecuencia máxima"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.8444,
+          "top_score": 0.8444,
+          "error": null
+        },
+        {
+          "question": "¿Se pueden usar redes sociales para gestionar una cobranza?",
+          "expected": "horarios-de-contacto.md > Canales",
+          "got": [
+            "horarios-de-contacto.md > Canales"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7824,
+          "top_score": 0.7824,
+          "error": null
+        },
+        {
+          "question": "¿En cuánto tiempo debe un asesor contactar a un socio en situación de vulnerabilidad?",
+          "expected": "escalamiento.md > Tiempos de respuesta",
+          "got": [
+            "escalamiento.md > Tiempos de respuesta"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7949,
+          "top_score": 0.7949,
+          "error": null
+        },
+        {
+          "question": "¿Qué está prohibido hacer durante una gestión de cobranza?",
+          "expected": "comunicacion-con-socios.md > Prácticas prohibidas",
+          "got": [
+            "comunicacion-con-socios.md > Prácticas prohibidas"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7954,
+          "top_score": 0.7954,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos años se conservan las transcripciones de las llamadas?",
+          "expected": "proteccion-de-datos.md > Conservación",
+          "got": [
+            "proteccion-de-datos.md > Conservación"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7479,
+          "top_score": 0.7479,
+          "error": null
+        },
+        {
+          "question": "¿Con qué datos se verifica la identidad del socio por teléfono?",
+          "expected": "proteccion-de-datos.md > Verificación de identidad",
+          "got": [
+            "proteccion-de-datos.md > Verificación de identidad"
+          ],
+          "ok": true,
+          "expected_rank": 1,
+          "expected_score": 0.7804,
+          "top_score": 0.7804,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos días de vacaciones tiene el personal de cobranza?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6836,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es el sueldo de un operador de cobranza?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6573,
+          "error": null
+        },
+        {
+          "question": "¿Qué código de vestimenta deben usar los asesores?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6379,
+          "error": null
+        },
+        {
+          "question": "¿Cuántos operadores trabajan en el centro de llamadas?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.65,
+          "error": null
+        },
+        {
+          "question": "¿Cuál es el procedimiento para abrir una cuenta corriente?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.5895,
+          "error": null
+        },
+        {
+          "question": "¿Qué bono reciben los operadores por cumplir sus metas?",
+          "expected": null,
+          "got": [],
+          "ok": true,
+          "expected_rank": null,
+          "expected_score": null,
+          "top_score": 0.6338,
+          "error": null
+        }
+      ],
+      "usage": {
+        "requests": 14,
+        "input_tokens": 6645,
+        "output_tokens": 1098
+      },
+      "seconds": 84.50924809999924
+    }
+  ],
+  "usage": {
+    "requests": 14,
+    "input_tokens": 6645,
+    "output_tokens": 1098
+  }
+}
