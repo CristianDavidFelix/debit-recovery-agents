@@ -192,6 +192,26 @@ class _EmptySearch:
         return []
 
 
+class _QueryTypeSpy:
+    def __init__(self) -> None:
+        self.query_types: list[type] = []
+
+    def search(self, query: str) -> list[RetrievedChunk]:
+        self.query_types.append(type(query))
+        return []
+
+
+def test_policy_search_gets_a_plain_str(context: AppContext) -> None:
+    # Gemini's embeddings API fails with 500 on langchain's TextAccessor (a str
+    # subclass), and the demo embeddings cannot notice: check the exact type here.
+    spy = _QueryTypeSpy()
+    graph = build_assistant_graph(DemoChatModel(), spy)
+
+    graph.invoke({"messages": [HumanMessage("¿Qué dice la política?")]}, context=context)
+
+    assert spy.query_types == [str]
+
+
 class _NoPolicyCallsModel(DemoChatModel):
     """Fails the test if the policy agent calls the model."""
 

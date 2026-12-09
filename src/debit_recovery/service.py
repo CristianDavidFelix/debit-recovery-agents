@@ -141,7 +141,7 @@ class AssistantService:
         last = messages[-1] if messages else None
         answer = None
         if pending is None and isinstance(last, AIMessage) and not last.tool_calls:
-            answer = last.text
+            answer = str(last.text)  # a plain str, not langchain's TextAccessor
         return TurnResult(
             thread_id=thread_id,
             answer=answer,

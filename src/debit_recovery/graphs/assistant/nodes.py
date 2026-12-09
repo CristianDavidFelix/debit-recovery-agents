@@ -64,7 +64,9 @@ def _conversation_only(messages: list[AnyMessage]) -> list[AnyMessage]:
 
 
 def _latest_question(messages: list[AnyMessage]) -> str:
-    return next((m.text for m in reversed(messages) if isinstance(m, HumanMessage)), "")
+    # str(): ``.text`` is a str subclass (TextAccessor) that the Gemini embeddings API
+    # rejects with 500 INTERNAL. Found by the first eval run with the real model.
+    return next((str(m.text) for m in reversed(messages) if isinstance(m, HumanMessage)), "")
 
 
 def _tool_agent_step(
