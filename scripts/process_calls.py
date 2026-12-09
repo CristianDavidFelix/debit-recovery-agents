@@ -9,12 +9,12 @@ duplicates without calling the model. Exit code 1 if any call failed.
 """
 
 import argparse
-import logging
 import sys
 from pathlib import Path
 
 from debit_recovery.bootstrap import build_postcall_processor
 from debit_recovery.config import get_settings
+from debit_recovery.observability import configure_observability
 from debit_recovery.postcall.processor import ProcessResult
 from debit_recovery.postcall.samples import load_calls
 
@@ -38,7 +38,7 @@ def main() -> None:
     parser.add_argument("calls", nargs="?", type=Path, default=DEFAULT_CALLS)
     args = parser.parse_args()
     settings = get_settings()
-    logging.basicConfig(level=settings.log_level, format="%(levelname)s %(name)s: %(message)s")
+    configure_observability(settings)
 
     if not settings.database_path.exists():
         sys.exit(f"Database not found: {settings.database_path}. Run: scripts/seed_db.py")

@@ -80,6 +80,18 @@ class Settings(BaseSettings):
     # them. None = a per-mode starting value (see rag.retriever); calibrate with evals.
     rag_min_relevance: float | None = Field(default=None, ge=0.0, le=1.0)
 
+    # --- Optional LangSmith tracing. Traces contain prompts and answers: send only
+    # synthetic data (or mask inputs/outputs) to a third-party service.
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = "debit-recovery-agents"
+
+    @model_validator(mode="after")
+    def _require_langsmith_key(self) -> Self:
+        if self.langsmith_tracing and self.langsmith_api_key is None:
+            raise ValueError("LANGSMITH_TRACING=true requires LANGSMITH_API_KEY")
+        return self
+
     @model_validator(mode="after")
     def _require_real_llm_config(self) -> Self:
         """Fail fast at startup instead of failing on the first LLM call."""

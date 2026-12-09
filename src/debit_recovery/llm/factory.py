@@ -17,6 +17,7 @@ from debit_recovery.config import Settings
 from debit_recovery.llm.demo import DemoChatModel
 from debit_recovery.llm.demo_embeddings import DemoEmbeddings
 from debit_recovery.llm.retrying_embeddings import RetryingEmbeddings
+from debit_recovery.observability import ModelCallLogger
 
 REQUEST_TIMEOUT_SECONDS = 30
 MAX_RETRIES = 2  # transient errors (429, 5xx) are retried with backoff by the SDK
@@ -25,7 +26,7 @@ MAX_RETRIES = 2  # transient errors (429, 5xx) are retried with backoff by the S
 def get_chat_model(settings: Settings) -> BaseChatModel:
     """Return the configured chat model (a deterministic fake in demo mode)."""
     if settings.demo_mode:
-        return DemoChatModel()
+        return DemoChatModel(callbacks=[ModelCallLogger()])
 
     # Settings already validates this at startup; the check also narrows the types.
     if settings.llm_model is None or settings.api_key is None:
@@ -43,6 +44,7 @@ def get_chat_model(settings: Settings) -> BaseChatModel:
         timeout=REQUEST_TIMEOUT_SECONDS,
         max_retries=MAX_RETRIES,
         rate_limiter=rate_limiter,
+        callbacks=[ModelCallLogger()],
     )
     if not isinstance(model, BaseChatModel):  # a fixed model, not a configurable one
         raise TypeError(f"Unexpected model type: {type(model).__name__}")

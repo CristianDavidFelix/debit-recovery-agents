@@ -15,12 +15,14 @@ from debit_recovery.api.dependencies import require_api_key
 from debit_recovery.api.routes import approvals, chat, health, postcall, webhooks
 from debit_recovery.bootstrap import build_postcall_processor, open_assistant_service
 from debit_recovery.config import Settings, get_settings
+from debit_recovery.observability import configure_observability
 
 logger = logging.getLogger(__name__)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    configure_observability(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

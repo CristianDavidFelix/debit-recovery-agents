@@ -54,6 +54,7 @@ def policy_index_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 _APP_ENV = (
     "DEMO_MODE", "DATABASE_PATH", "CHECKPOINT_DB_PATH", "CHROMA_DIR", "AS_OF_DATE",
     "API_AUTH_KEY", "WEBHOOK_SECRET", "WEBHOOK_TOLERANCE_SECONDS", "API_URL",
+    "LANGSMITH_TRACING", "LANGSMITH_API_KEY", "LANGSMITH_PROJECT",
 )  # fmt: skip
 
 

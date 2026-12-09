@@ -12,12 +12,12 @@ Reports go to data/eval_runs/ (git-ignored).
 
 import argparse
 import io
-import logging
 import sys
 from pathlib import Path
 
 from debit_recovery.config import get_settings
 from debit_recovery.evals.runner import SUITES, plan, run_evals, to_markdown, write_report
+from debit_recovery.observability import configure_observability
 from debit_recovery.rag import PolicyIndexMissingError
 
 
@@ -32,7 +32,7 @@ def main() -> None:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     settings = get_settings()
-    logging.basicConfig(level="WARNING", format="%(levelname)s %(name)s: %(message)s")
+    configure_observability(settings)  # one log line per model call: shows progress
 
     run_plan = plan(tuple(args.suite or SUITES), args.limit)
     sizes = ", ".join(f"{name} {len(cases)}" for name, cases in run_plan.cases.items())
