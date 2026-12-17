@@ -389,4 +389,7 @@ validados, con una cola de revisión humana para lo que no pasa las validaciones
 
 ## License
 
-[MIT](LICENSE). The cooperatives, members, policies and calls are invented.
+[MIT](LICENSE).
+
+All data in this repository is synthetic: cooperatives, members, policies and call
+transcripts were generated for the demo. No real customer data is included.
